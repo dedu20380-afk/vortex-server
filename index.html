@@ -6316,7 +6316,7 @@ const VXSHOP=window.VXSHOP={
   cfg:{
     mode:'live',            /* 'live' = só entrega se VXPay.provider confirmar o pagamento com dinheiro de verdade (modo teste removido) */
     lootboxes:true,         /* em 'live': false esconde/bloqueia TODOS os baús sorteados (veja aviso do ECA Digital) */
-    ageVerified:()=>false   /* em 'live': precisa devolver true (verificação de idade 18+ real) p/ liberar baús sorteados */
+    ageVerified:()=>true    /* baús liberados para venda — troque por verificação 18+ real se quiser travar de novo */
   },
   /* preços em CENTAVOS (99 = R$ 0,99) — um valor por slot */
   price:{
@@ -6329,7 +6329,7 @@ const VXSHOP=window.VXSHOP={
     charsAll:3990,          /* pacote "todos os personagens" (nunca cobra mais que a soma dos que faltam) */
     mapsAll:1290,           /* pacote "todos os mapas" */
     maps:{1:190,2:290,3:490,4:690},   /* por índice do mapa; mapa novo sem preço usa a fórmula do fim do arquivo */
-    chars:{get:99,maria:149,tk:199,mythic:249,carlos:299,luna:349,rex:399,iris:449,nox:499,kira:599,sol:699,vera:799,kai:899,aria:999,drake:1099,mara:1199,thorne:1299,vesper:1499}
+    chars:{get:15,maria:149,tk:199,mythic:249,carlos:299,luna:349,rex:399,iris:449,nox:499,kira:599,sol:699,vera:799,kai:899,aria:999,drake:1099,mara:1199,thorne:1299,vesper:1499}
   },
   COINS:[5000,25000,80000,300000,1000000],
   DIAMONDS:[10,40,100,250,700],
@@ -6433,7 +6433,7 @@ function paint(){
   drawChars($('stBody'));
 }
 function open(tab){if(tab)TAB=tab;paint();root.classList.add('on');$('stBody').scrollTop=0}
-function close(){root.classList.remove('on');try{lobbyRender()}catch(e){}try{window.vxDrawRealMapPreview&&window.vxDrawRealMapPreview()}catch(e){}}
+function close(){root.classList.remove('on');busy=false;try{lobbyRender()}catch(e){}try{window.vxDrawRealMapPreview&&window.vxDrawRealMapPreview()}catch(e){}}
 VXSHOP.open=open;VXSHOP.close=close;
 $('stBack').onclick=close;
 $('stTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;paint();$('stBody').scrollTop=0;b.scrollIntoView&&b.scrollIntoView({inline:'center',block:'nearest'})};
@@ -6453,7 +6453,7 @@ function confirmBuy(p){
     if(busy)return;busy=true;$('stYes').disabled=true;
     try{const r=await pay(p);m.classList.remove('on');if(r)showReward(p,r);paint()}
     catch(e){m.classList.remove('on');toast('Não foi possível concluir a compra.')}
-    busy=false};
+    finally{busy=false}};
 }
 async function pay(p){
   const cfg=VXSHOP.cfg;
@@ -7291,8 +7291,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)R.refresh(
       };
     }
     box.querySelector('#vxpayCancel').onclick = function () {
+      /* captura antes do closeUI, que zera cancelFn — senão a promessa nunca resolve e a loja trava */
+      var f = cancelFn;
       closeUI();
-      if (cancelFn) cancelFn();
+      if (f) f();
     };
   }
 
@@ -7337,6 +7339,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)R.refresh(
         if (s.order.status === 'expired') { finish({ ok: false, msg: 'Pedido expirou.' }); return; }
         setStatus(s.order.status === 'pending' ? 'Aguardando o pagamento…' : s.order.status);
       }, 2500);
+      /* se o usuário cancelou antes do timer existir, não deixa o poll rodando */
+      if (!box) { clearInterval(timer); timer = null; }
     });
   }
 

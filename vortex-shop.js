@@ -80,7 +80,7 @@ const BASE_PRICE = {
   mapsAll: 1290,
   maps: { 1: 190, 2: 290, 3: 490, 4: 690 },
   chars: {
-    get: 99, maria: 149, tk: 199, mythic: 249, carlos: 299, luna: 349,
+    get: 15, maria: 149, tk: 199, mythic: 249, carlos: 299, luna: 349,
     rex: 399, iris: 449, nox: 499, kira: 599, sol: 699, vera: 799,
     kai: 899, aria: 999, drake: 1099, mara: 1199, thorne: 1299, vesper: 1499
   }
