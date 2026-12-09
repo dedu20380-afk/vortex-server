@@ -2500,7 +2500,7 @@ const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'
 const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((t.length+3)%4)),c=>c.charCodeAt(0));
 /* ===== CÓDIGOS DE RESGATE (assinados: ninguém consegue inventar um) ===== */
 /* ===== servidor de keys (validade, 1 aparelho por vez, contas) ===== */
-const VX_API2='https://vortex-8h9o.onrender.com';
+const VX_API2='https://vortex-server-nuo2.onrender.com';
 function vxDev(){let d=LSG('vx_dev');if(!d||d.length<10){const a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<16;i++)a[i]=Math.random()*256|0}d='d'+Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');LSS('vx_dev',d)}return d}
 function vxWho(){let n=(SV.acct&&SV.acct.name)||'';try{const el=$('vxName');if(!n&&el&&el.value&&el.value!=='Jogador')n=el.value.trim().slice(0,20)}catch(e){}return{name:n||'Visitante',email:(SV.acct&&SV.acct.email)||(SV.guest?'convidado-'+vxDev()+'@vortex.local':'')}}
 async function vxPost(path,body,ms){
