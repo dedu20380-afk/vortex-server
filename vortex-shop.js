@@ -35,6 +35,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { createVault } = require('./vortex-vault');
 
 const MAX_BODY = 200000;
 const ORDER_TTL = 30 * 60 * 1000;
@@ -111,19 +112,32 @@ function makeStore() {
     };
   }
   const file = path.join(DATA_DIR, 'vortex-shop.json');
+  const vault = createVault('vortex-shop');
   let db = {};
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     db = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (e) { db = {}; }
   const flush = () => {
+    db.__savedAt = Date.now();
     try {
       fs.writeFileSync(file + '.tmp', JSON.stringify(db));
       fs.renameSync(file + '.tmp', file);
     } catch (e) { console.error('[vortex-shop] erro ao gravar', e.message); }
+    if (vault.enabled) vault.save(db);
   };
+  const ready = (async () => {
+    if (!vault.enabled) return;
+    const remote = await vault.load();
+    if (remote && typeof remote === 'object' && !Array.isArray(remote)) {
+      const localAt = Number(db.__savedAt || 0), remoteAt = Number(remote.__savedAt || 0);
+      if (!Object.keys(db).length || remoteAt > localAt) { db = remote; flush(); }
+      else if (localAt > remoteAt) flush();
+    } else if (Object.keys(db).length) flush();
+  })();
   return {
-    kind: 'file',
+    kind: vault.enabled ? 'file+github' : 'file',
+    ready,
     async get(k) { return db[k] ? JSON.parse(JSON.stringify(db[k])) : null; },
     async set(k, v) { db[k] = v; flush(); }
   };
@@ -646,4 +660,5 @@ module.exports = function vortexShop() {
     }
   };
 };
+module.exports.ready = store.ready;
 module.exports._test = { normEmail, cleanDev, newId, mpSignatureOk, priceForItem, applyCfg, activePromo };

@@ -15,6 +15,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { createVault } = require('./vortex-vault');
 
 /* chave pública ANTIGA (códigos que já existem) e NOVA (login jontex). Só a NOVA manda no painel. */
 const PUB_OLD = { kty: 'EC', crv: 'P-256', x: 'm7xqLSc-XTnGYcwJ3WFBUGmrM4NxJkn2vvqlQivCHJ8', y: 'MHLpHvkEs2Ax4Tb1hzhI2dIcsKMqhpzCTsgQFW_Q-5w' };
@@ -47,14 +48,33 @@ function makeStore() {
   }
   const dir = process.env.VX_DATA_DIR || path.join(__dirname, 'vx-data');
   const file = path.join(dir, 'vortex-keys.json');
+  const vault = createVault('vortex-keys');
   let db = {}, timer = null;
   try { fs.mkdirSync(dir, { recursive: true }); db = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { db = {}; }
   const flush = () => {
     timer = null;
+    db.__savedAt = Date.now();
     try { fs.writeFileSync(file + '.tmp', JSON.stringify(db)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error('[vortex-keys] erro ao gravar', e.message); }
+    if (vault.enabled) vault.save(db);
   };
+  const ready = (async () => {
+    if (!vault.enabled) return;
+    const remote = await vault.load();
+    if (remote && typeof remote === 'object' && !Array.isArray(remote)) {
+      const localAt = Number(db.__savedAt || 0), remoteAt = Number(remote.__savedAt || 0);
+      if (!Object.keys(db).length || remoteAt > localAt) {
+        db = remote;
+        flush(); /* arquivo local espelha o backup — o shop lê esse arquivo */
+      } else if (localAt > remoteAt) {
+        flush(); /* dados locais mais novos: sobe pro cofre */
+      }
+    } else if (Object.keys(db).length) {
+      flush(); /* primeira subida: manda o que já existe */
+    }
+  })();
   return {
-    kind: 'file',
+    kind: vault.enabled ? 'file+github' : 'file',
+    ready,
     async get(k) { return db[k] ? JSON.parse(JSON.stringify(db[k])) : null; },
     async set(k, v) { db[k] = v; if (!timer) timer = setTimeout(flush, 400); }
   };
@@ -448,4 +468,5 @@ module.exports = function vortexKeys() {
     }
   };
 };
+module.exports.ready = store.ready;
 module.exports._test = { parseCode, normEmail };

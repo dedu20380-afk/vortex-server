@@ -65,7 +65,7 @@ function serveFile(req, res, file) {
 }
 
 const DENY_BASE = new Set([
-  'server.js', 'vortex-shop.js', 'vortex-keys.js', 'package.json', 'package-lock.json',
+  'server.js', 'vortex-shop.js', 'vortex-keys.js', 'vortex-vault.js', 'package.json', 'package-lock.json',
   '.env', 'vortex-keys.json', 'vortex-shop.json', 'server.log', 'tunnel.log'
 ]);
 
@@ -100,12 +100,19 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log('[vortex] http://0.0.0.0:' + PORT
-    + ' | data=' + process.env.VX_DATA_DIR
-    + ' | pay=' + process.env.VXPAY_PROVIDER
-    + ' | mp=' + (process.env.MP_ACCESS_TOKEN ? 'sim' : 'não')
-    + ' | url=' + (process.env.VXSHOP_PUBLIC_URL || 'local'));
+/* espera o cofre do GitHub antes de aceitar request (senão o 1º acesso vê store vazio) */
+Promise.all([
+  vortexShop.ready || Promise.resolve(),
+  vortexKeys.ready || Promise.resolve()
+]).catch(e => console.error('[vortex] readiness:', e && e.message)).then(() => {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log('[vortex] http://0.0.0.0:' + PORT
+      + ' | data=' + process.env.VX_DATA_DIR
+      + ' | pay=' + process.env.VXPAY_PROVIDER
+      + ' | mp=' + (process.env.MP_ACCESS_TOKEN ? 'sim' : 'não')
+      + ' | vault=' + (process.env.VX_GITHUB_REPO ? process.env.VX_GITHUB_REPO : 'off')
+      + ' | url=' + (process.env.VXSHOP_PUBLIC_URL || 'local'));
+  });
 });
 
 /* keep-alive: um ping interno a cada 10 min evita o spin-down do Render free.
