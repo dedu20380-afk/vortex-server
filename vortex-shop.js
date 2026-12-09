@@ -144,7 +144,7 @@ function withLock(key, fn) {
 /* ---------------- config remota do dono (mesma do painel) ---------------- */
 let cfgCache = { at: 0, cfg: {}, src: 'defaults' };
 async function remoteCfg() {
-  if (Date.now() - cfgCache.at < 30000) return cfgCache.cfg;
+  if (Date.now() - cfgCache.at < 5000) return cfgCache.cfg;
   let cfg = cfgCache.cfg, src = cfgCache.src;
   try {
     if (UPSTASH_URL && UPSTASH_TOKEN) {

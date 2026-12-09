@@ -6282,8 +6282,8 @@ R.events=function(){
   return a.filter(e=>e&&e.title&&(!e.start||now>=e.start)&&(!e.end||now<e.end)).slice(0,8);
 };
 setTimeout(R.load,1500);
-setInterval(R.load,5*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-R.at>60000)R.load()});
+setInterval(R.load,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-R.at>15000)R.load()});
 })();
 </script>
 
