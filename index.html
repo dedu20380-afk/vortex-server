@@ -7311,7 +7311,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)R.refresh(
       clientRef: order.clientRef,
       meta: order.meta || {},
       name: p.name, email: p.email, deviceId: DEV
-    });
+    }, 90000);
     if (!r || !r.ok || !r.order) {
       try { if (typeof toast === 'function') toast('💳 ' + ((r && r.error) || 'Loja indisponível agora.')); } catch (e) {}
       return { ok: false };
