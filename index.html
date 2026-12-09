@@ -6259,7 +6259,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.cfg){R.cfg=o.c
 R.get=()=>R.cfg||{};
 R.on=f=>{R.fn.push(f)};
 R.emit=()=>R.fn.forEach(f=>{try{f(R.cfg)}catch(e){console.warn('vx cfg',e)}});
-const base=()=>(typeof VX_API2!=='undefined'?VX_API2:'https://vortex-8h9o.onrender.com');
+const base=()=>'https://vortex-server-nuo2.onrender.com';
 let busy=false;
 R.load=async function(){
   if(busy)return false;busy=true;
@@ -7181,7 +7181,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)R.refresh(
   'use strict';
   if (!window.VXPay) window.VXPay = { provider: null };
 
-  var BASE = (typeof VX_API2 !== 'undefined' && VX_API2) ? VX_API2 : 'https://vortex-8h9o.onrender.com';
+  var BASE = 'https://vortex-server-nuo2.onrender.com';
   var DEV = (function () {
     try {
       if (typeof vxDev === 'function') return vxDev();
