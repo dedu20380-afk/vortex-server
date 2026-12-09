@@ -1,0 +1,6 @@
+.env
+data/
+backup_*/
+deploy_render/
+node_modules/
+*.log

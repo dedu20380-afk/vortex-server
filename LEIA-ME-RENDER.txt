@@ -1,0 +1,79 @@
+VORTEX — API DE COMPRA COM PIX (MERCADO PAGO)
+=============================================
+
+O QUE VAI NESTE PACOTE
+----------------------
+server.js ......... servidor do jogo/painel (lê .env e monta a loja)
+vortex-shop.js .... API da loja: cria Pix, confere pagamento, entrega automática
+index.html ........ jogo com a loja + recuperação de compras pagas
+vortex-keys.js .... contas/keys/config do painel (não mudou)
+dono.html ......... painel do dono (não mudou)
+
+PASSO A PASSO NO RENDER (vortex-8h9o.onrender.com)
+--------------------------------------------------
+1) No repositório que o Render usa (GitHub), substitua estes 3 arquivos:
+     server.js
+     vortex-shop.js
+     index.html
+   Caminho mais fácil no celular:
+     GitHub > seu repositório > Add file > Upload files > arraste os 3 >
+     Commit changes. O Render puxa e faz o deploy sozinho.
+   Mantenha vortex-keys.js e dono.html como estão.
+
+2) Render > seu serviço > Environment, adicione (ou confira):
+
+     VXPAY_PROVIDER      = mercadopago
+     MP_ACCESS_TOKEN     = APP_USR-...   ← Credenciais de PRODUÇÃO do Mercado Pago
+     MP_WEBHOOK_SECRET   = ...           ← chave secreta do webhook
+     VXSHOP_PUBLIC_URL   = https://vortex-8h9o.onrender.com
+
+   O Access Token fica em:
+     https://www.mercadopago.com.br/developers/panel/app
+     > sua aplicação > Credenciais de produção > Access Token
+   Use produção (APP_USR-...). Token de teste (TEST-...) não recebe Pix real.
+
+   Persistência (muito recomendado no Render free):
+     UPSTASH_REDIS_REST_URL   = https://...upstash.io
+     UPSTASH_REDIS_REST_TOKEN = ...
+   Sem Upstash, pedidos e config do painel somem quando o serviço reinicia.
+
+3) Faça o deploy. Teste no navegador:
+     https://vortex-8h9o.onrender.com/api/vx/shop/health
+   Resposta esperada:
+     {"ok":true,"v":2,"provider":"mercadopago","mp":true,...}
+
+4) Mercado Pago > sua aplicação > Webhooks:
+     URL:    https://vortex-8h9o.onrender.com/api/vx/shop/webhook/mercadopago
+     Evento: Pagamentos (payment)
+   Copie a "chave secreta" e coloque em MP_WEBHOOK_SECRET. Redeploy.
+
+5) Instale o APK novo (VORTEX_PIX_V2.apk) e faça uma compra de teste.
+
+MODO TESTE SEM COBRAR (antes de ligar o MP)
+-------------------------------------------
+- Coloque VXPAY_PROVIDER=mock e deixe MP_ACCESS_TOKEN vazio.
+- A loja entrega sozinha em ~4s, sem cobrar nada. Serve para testar o APK.
+- NÃO deixe "mock" em produção: qualquer jogador ganha item de graça.
+
+COMO A ENTREGA AUTOMÁTICA FUNCIONA
+----------------------------------
+1. O jogo pede o pedido em /api/vx/shop/order.
+2. O SERVIDOR calcula o preço (não confia no valor que o app manda) e cria o Pix.
+3. O jogador paga. O webhook do Mercado Pago confirma e marca o pedido como pago.
+4. O jogo consulta /status, entrega o item e confirma em /ack.
+5. Se o app fechar antes de entregar, na próxima abertura ele chama /pending,
+   entrega a compra paga uma única vez e confirma.
+6. Preço e promoção vêm da mesma config do painel do dono (chave 'cfg').
+
+O QUE SÓ VOCÊ PODE FAZER
+------------------------
+- Colar o Access Token e a chave do webhook do Mercado Pago.
+- Subir os arquivos no Render / GitHub (o assistente não tem acesso à sua conta).
+
+DICAS
+-----
+- O Render free "dorme": o primeiro acesso pode levar ~30s. O jogo tem timeout
+  de 45s; se estourar, toque de novo. O webhook atrasado é recuperado pelo
+  /pending quando o jogador abre o jogo.
+- Se o Render reiniciar sem Upstash, pedidos somem. Configure Upstash.
+- A conta do Mercado Pago precisa ter Pix habilitado para receber.

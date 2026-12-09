@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0614">
+<title>Vortex · Painel do Dono</title>
+<style>
+:root{--bg:#0b0614;--card:#150c24;--card2:#1c1030;--line:#3a2a5c;--gold:#ffd166;--gold2:#e0a82e;--vio:#a855f7;--txt:#f3ead2;--mut:#a99bc4;--ok:#7bd88f;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#2a1252 0,#0b0614 60%) fixed,var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.7}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto}
+h1{font:800 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:26px 0 4px;background:linear-gradient(#fff3c4,#e0a82e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #e0a82e55}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:20px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 40px #0009,inset 0 1px 0 #ffffff10;margin-bottom:16px}
+.card h2{margin:0 0 12px;font:700 16px Georgia,serif;color:var(--gold);letter-spacing:1px}
+label.f{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:1px}
+input,textarea,select{width:100%;background:#0a0512;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px 14px;font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #e0a82e30}
+textarea{resize:vertical;min-height:80px}
+.btn{appearance:none;border:0;cursor:pointer;border-radius:12px;padding:13px 18px;font:700 15px Georgia,serif;letter-spacing:.5px;color:#2a1607;background:linear-gradient(#ffe08a,#d9992a);box-shadow:0 4px 0 #7a5314,0 8px 20px #e0a82e33;transition:transform .08s,filter .2s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5314}
+.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+.btn.sec{background:#2a1c48;color:var(--txt);box-shadow:0 4px 0 #170d2b;border:1px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.msg{min-height:20px;font-size:13.5px;margin-top:10px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.tabs{display:flex;gap:6px;background:#0a0512;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(8px)}
+.tabs button{flex:1;border:0;border-radius:10px;padding:10px 4px;background:transparent;color:var(--mut);font:700 13px system-ui;cursor:pointer}
+.tabs button.on{background:linear-gradient(#3a2470,#27164b);color:var(--gold);box-shadow:inset 0 0 0 1px var(--vio)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+.ch{position:relative}.ch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.ch span{display:block;text-align:center;padding:9px 4px;border:1px solid var(--line);border-radius:11px;background:#0a0512;font-size:13px;transition:.15s}
+.ch input:checked+span{background:linear-gradient(#4a2c8a,#2c1858);border-color:var(--gold2);color:var(--gold);box-shadow:0 0 14px #a855f755}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:#0a0512;color:var(--mut);padding:5px 11px;border-radius:999px;font-size:12.5px;cursor:pointer}
+.chip:hover{color:var(--gold);border-color:var(--gold2)}
+.code{display:flex;gap:6px;margin-top:6px}.code input{font:600 12px ui-monospace,Consolas,monospace;color:var(--gold)}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#0a0512;margin-top:10px}
+.item .d{font-size:13px;color:var(--txt);margin-bottom:2px}.item .t{font-size:11.5px;color:var(--mut)}
+.hide{display:none!important}
+.big{display:flex;gap:10px;align-items:center;justify-content:center}
+.lock{font-size:42px;text-align:center;margin-bottom:6px;filter:drop-shadow(0 0 18px #e0a82e88)}
+.note{font-size:12.5px;color:var(--mut);margin-top:12px;border-left:3px solid var(--vio);padding-left:10px}
+.out{margin-top:12px;border:1px dashed var(--gold2);border-radius:14px;padding:12px;background:#e0a82e10}
+
+.chkrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--txt);cursor:pointer}
+.chkrow input{width:20px;height:20px;accent-color:#e0a82e;flex:none;padding:0}
+.insp{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#0f0719;padding:12px;font-size:13.5px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.badge.active{color:var(--ok);border-color:var(--ok)}.badge.expired,.badge.revoked{color:var(--bad);border-color:var(--bad)}.badge.unused{color:var(--mut)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #ffffff0d}.kv span:first-child{color:var(--mut)}.kv b{text-align:right}
+.dev{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#0a0512}
+.dev .h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;color:var(--gold)}
+.dev .u{font-size:13px;color:var(--txt);margin-top:5px;word-break:break-all}
+.live{font-variant-numeric:tabular-nums;color:var(--gold)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item .row2{display:flex;gap:6px;margin-top:8px}
+@media(max-width:480px){h1{font-size:21px}.card{padding:14px}}
+</style><style id="dono-ext-css">
+.wrap{padding-bottom:120px}.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto!important;padding:10px 12px!important;white-space:nowrap}
+.sec{margin-top:16px;padding-top:12px;border-top:1px solid #ffffff12}
+.sec>h3{margin:0 0 6px;font:700 14px Georgia,serif;color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;align-items:end}
+@media(max-width:480px){.g3{grid-template-columns:1fr 1fr}.g3>:first-child{grid-column:1/-1}}
+.pr{display:grid;grid-template-columns:1fr 100px 100px;gap:8px;align-items:center;margin-top:7px}
+.pr.one{grid-template-columns:1fr 130px}
+.pr>span{font-size:13.5px}.pr small{color:var(--mut);display:block;font-size:11px}
+.pr input{padding:9px 10px;font-size:14px}
+.tier{border:1px solid var(--line);border-radius:12px;background:#0a0512;margin-top:8px;overflow:hidden}
+.tier>summary{cursor:pointer;padding:10px 12px;font-size:13px;list-style:none}
+.tier>summary::-webkit-details-marker{display:none}
+.tier>summary b{color:var(--gold)}
+.tier .tb{padding:4px 12px 12px;border-top:1px solid #ffffff10}
+.rw{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:7px;align-items:center}
+.rw>span{font-size:12px;color:var(--mut)}
+.rw .in{display:flex;gap:6px}.rw .in>*{min-width:0}
+.rw input,.rw select{padding:8px 10px;font-size:14px}
+.ev,.gcard{border:1px solid var(--line);border-radius:14px;background:#0a0512;padding:12px;margin-top:10px}
+.top1{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.top1>div{border:1px solid var(--gold2);border-radius:14px;padding:12px;background:linear-gradient(160deg,#2a1c48,#150c24);text-align:center}
+.top1 small{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:1px}
+.top1 b{display:block;font-size:17px;color:var(--gold);margin:4px 0 2px;word-break:break-word}
+.gh{display:flex;gap:10px;align-items:center}.gh .em{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.gh b{font-size:16px}.gh small{color:var(--mut)}
+.mem{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px solid #ffffff0d;word-break:break-all}
+.mem span:last-child{color:var(--mut);text-align:right;flex:none}
+#pubbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:linear-gradient(#0b0614cc,#0b0614);border-top:1px solid var(--gold2);display:none}
+#pubbar.on{display:block}
+#pubbar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#pubbar .in .msg{flex:1 1 100%;margin:0;min-height:0}
+.warn{font-size:12.5px;color:#ffb86b;border-left:3px solid #ffb86b;padding-left:10px;margin-top:10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--mut)}
+.pill.on{color:var(--ok);border-color:var(--ok)}
+</style>
+</head><body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+<h1>VORTEX · PAINEL DO DONO</h1>
+<div class="sub">Crie códigos assinados para o seu jogo. Funciona sem servidor.</div>
+
+<!-- LOGIN -->
+<div id="login" class="card">
+  <div class="lock">🔐</div>
+  <label class="f" for="u">Usuário</label>
+  <input id="u" autocomplete="username" autocapitalize="off" spellcheck="false">
+  <label class="f" for="p">Senha</label>
+  <input id="p" type="password" autocomplete="current-password">
+  <label class="chkrow"><input type="checkbox" id="rem" checked> Manter conectado neste aparelho (não pedir senha de novo)</label>
+  <button class="btn full" id="go" style="margin-top:16px">Entrar</button>
+  <div class="msg" id="lm"></div>
+  <div class="note">A chave que assina os códigos fica criptografada neste arquivo e só abre com usuário e senha. Guarde este arquivo só com você, não publique.</div>
+</div>
+
+<!-- PAINEL -->
+<div id="panel" class="hide">
+  <div class="tabs" id="tabs">
+    <button data-t="gen" class="on">🎁 Criar código</button>
+    <button data-t="hist">📜 Criados</button>
+    <button data-t="chk">🔍 Conferir</button>
+    <button data-t="pass">🎟️ Passe</button>
+    <button data-t="price">💰 Preços</button>
+    <button data-t="promo">🔥 Promoção</button>
+    <button data-t="evt">📣 Eventos</button>
+    <button data-t="gld">🛡️ Guildas</button>
+    <button data-t="pub">📦 Atualização</button>
+  </div>
+
+  <div data-p="gen" class="card">
+    <h2>Criar código de resgate</h2>
+    <label class="f">Personagens que o código libera (opcional)</label>
+    <div class="row" style="margin-bottom:8px"><button class="btn sec sm" id="all">Todos</button><button class="btn sec sm" id="none">Nenhum</button></div>
+    <div class="chars" id="chars"></div>
+    <label class="f" for="coins">Dinheiro (qualquer valor)</label>
+    <input id="coins" type="number" inputmode="decimal" min="0" placeholder="Ex.: 50000">
+    <div class="chips" id="cq"><span class="chip" data-v="1000">+1 mil</span><span class="chip" data-v="10000">+10 mil</span><span class="chip" data-v="100000">+100 mil</span><span class="chip" data-v="1000000">+1 milhão</span></div>
+    <label class="f" for="lv">Nível (qualquer valor)</label>
+    <input id="lv" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex.: 10">
+    <label class="f" for="dia">Diamantes 💎 (opcional)</label>
+    <input id="dia" type="number" inputmode="numeric" min="0" placeholder="Ex.: 50">
+    <label class="chkrow"><input type="checkbox" id="prime"> <span>👑 Libera o <b>Passe Prime</b> da temporada atual (use quando o jogador pagar os R$ 15 por fora)</span></label>
+    <label class="f">Validade da key (conta a partir da ativação, em tempo real)</label>
+    <div class="row">
+      <div><input id="durn" type="number" inputmode="numeric" min="1" step="1" value="1" disabled></div>
+      <div><select id="duru"><option value="m">minuto(s)</option><option value="h">hora(s)</option><option value="d">dia(s)</option><option value="p" selected>Permanente</option></select></div>
+    </div>
+    <div class="chips" id="dq"><span class="chip" data-n="1" data-u="m">1 minuto</span><span class="chip" data-n="1" data-u="h">1 hora</span><span class="chip" data-n="1" data-u="d">1 dia</span><span class="chip" data-n="7" data-u="d">7 dias</span><span class="chip" data-n="30" data-u="d">30 dias</span><span class="chip" data-n="0" data-u="p">Permanente</span></div>
+    <div class="row">
+      <div><label class="f" for="one">Dispositivos</label><select id="one"><option value="0" selected>Vários (1 uso por aparelho)</option><option value="1">Só 1 dispositivo por vez</option></select></div>
+      <div><label class="f" for="qty">Quantos códigos</label><input id="qty" type="number" inputmode="numeric" min="1" max="50" value="1"></div>
+    </div>
+    <button class="btn full" id="gen" style="margin-top:16px">✨ Gerar código</button>
+    <div class="msg" id="gm"></div>
+    <div id="gout"></div>
+    <div class="note">O tempo começa quando o jogador <b>ativa</b> a key e corre mesmo com o jogo fechado. Com tempo ou “1 dispositivo por vez”, os personagens ficam emprestados enquanto a key vale; moedas e níveis são dados uma vez, na primeira ativação. Sem tempo e sem trava, o código funciona como antes (1 uso por aparelho). Keys com tempo ou trava precisam do servidor com o módulo <b>vortex-keys.js</b>.</div>
+  </div>
+
+  <div data-p="hist" class="card hide">
+    <h2>Códigos criados neste aparelho</h2><div class="sub" style="margin:-4px 0 6px;text-align:left">Toque em “Inspecionar” para ver aparelhos e usuários de cada key.</div>
+    <div id="hl"></div>
+    <button class="btn sec sm" id="hclr" style="margin-top:12px">Limpar lista</button>
+  </div>
+
+  <div data-p="chk" class="card hide">
+    <h2>Conferir um código</h2>
+    <textarea id="cc" placeholder="Cole aqui um código VX-..."></textarea>
+    <button class="btn full" id="ccb" style="margin-top:10px">Conferir</button>
+    <div class="msg" id="cm"></div>
+    <div id="cx"></div>
+  </div>
+
+  <div data-p="pass" class="card hide"><h2>🎟️ Passe Vortex</h2><div id="pp"><div class="note">Carregando…</div></div></div>
+  <div data-p="price" class="card hide"><h2>💰 Preços e quantidades</h2><div id="pr"><div class="note">Carregando…</div></div></div>
+  <div data-p="promo" class="card hide"><h2>🔥 Promoção</h2><div id="po"><div class="note">Carregando…</div></div></div>
+  <div data-p="evt" class="card hide"><h2>📣 Eventos</h2><div id="ev"><div class="note">Carregando…</div></div></div>
+  <div data-p="gld" class="card hide"><h2>🛡️ Guildas e Top 1</h2><div id="gl"><div class="note">Toque em Atualizar.</div></div></div>
+  <div data-p="pub" class="card hide">
+    <h2>Publicar atualização do app (APK)</h2>
+    <label class="f" for="api">Endereço do servidor (usado também para inspecionar keys)</label>
+    <input id="api" value="https://vortex-8h9o.onrender.com" autocapitalize="off">
+    <label class="f" for="akey">Chave de publicação (OWNER_UPDATE_KEY do Render)</label>
+    <input id="akey" type="password" autocomplete="off">
+    <div class="row">
+      <div><label class="f" for="ver">Versão nova</label><input id="ver" inputmode="decimal" placeholder="22.0.1"></div>
+      <div><label class="f" for="apk">Link HTTPS do APK</label><input id="apk" type="url" placeholder="https://..."></div>
+    </div>
+    <label class="f" for="notes">Novidades</label>
+    <textarea id="notes" placeholder="O que mudou nesta versão"></textarea>
+    <button class="btn full" id="pubb" style="margin-top:14px">Publicar para todos</button>
+    <div class="msg" id="pm" style="white-space:pre-wrap"></div>
+  </div>
+
+  <button class="btn sec full" id="out">Sair (esquecer login)</button>
+</div>
+</div>
+
+<script>
+const BL={"pub":{"kty":"EC","crv":"P-256","x":"tsZjUyqTMmvaOm92XVkAyPASXHatyisaXmQkNpSptNU","y":"cWKKKVS9hvXUjZQUVS0CfcDA8kBKwP87ur0t1s2JnTI"},"salt":"AuYMa+TMl4vbakdNvlls1Q==","iv":"s3/LmIM1+Lr9yzbQ","ct":"tb2fUGqMt0HG50e1ZsL4/LerBtqLzwjsjHWRNdHPWn8uC2iD2OWYlhafGPeU129ZFclDCxZZ3lsVYx6XmomVnmTePco/QQyvhOz/iVgIZ2E+5nkI+NOKW1Fx7jgoQcX64xfk/yoGA91SMr7eWXpgXYymU1zqVr5WqZcOHavrQp0fBY9WLSeiqU+xTajqI+FHDXvvvmdyCc7XmM7/gYVXoF5NZFEWYMv5O9nRQ/W2LG3U+74AEm8E29BU1TbXGUOXWLkyvm/cnwiTYhFWEgFfRVu57DnozO28z84/RMEX","iter":250000};
+const PUBS=[BL.pub,{"kty":"EC","crv":"P-256","x":"m7xqLSc-XTnGYcwJ3WFBUGmrM4NxJkn2vvqlQivCHJ8","y":"MHLpHvkEs2Ax4Tb1hzhI2dIcsKMqhpzCTsgQFW_Q-5w"}];
+const NAMES=["Eliot", "Get", "Maria", "TK", "Mythic", "Carlos", "Luna", "Rex", "Iris", "Nox", "Kira", "Sol", "Vera", "Kai", "Aria", "Drake", "Mara", "Thorne", "Vesper", "Duud"];
+const $=id=>document.getElementById(id);
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((t.length+3)%4)),c=>c.charCodeAt(0));
+let KEY=null,tries=[];
+const store={get(){try{return JSON.parse(localStorage.getItem('vxdono_hist')||'[]')}catch(e){return window.__h||[]}},set(v){try{localStorage.setItem('vxdono_hist',JSON.stringify(v))}catch(e){window.__h=v}}};
+function say(id,t,c){const e=$(id);e.textContent=t;e.className='msg '+(c||'')}
+
+/* ---- login salvo: guarda a chave JÁ aberta (não exportável) no IndexedDB; sem IndexedDB, guarda usuário/senha no aparelho ---- */
+const idb={
+  open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('sem idb'));const r=indexedDB.open('vxdono',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async get(){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('k').objectStore('k').get('priv');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})},
+  async set(v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,'priv');t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async del(){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('k','readwrite');t.objectStore('k').delete('priv');t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+};
+const lsc={get(){try{return JSON.parse(atob(localStorage.getItem('vxdono_cred')||''))}catch(e){return null}},set(u,p){try{localStorage.setItem('vxdono_cred',btoa(JSON.stringify({u,p})))}catch(e){}},del(){try{localStorage.removeItem('vxdono_cred')}catch(e){}}};
+
+async function openKey(uu,pp){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(uu+':'+pp),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(BL.salt),iterations:BL.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(BL.iv)},k,u8(BL.ct));
+  return crypto.subtle.importKey('jwk',JSON.parse(new TextDecoder().decode(pt)),{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+}
+async function login(){
+  if(!window.crypto||!crypto.subtle)throw new Error('Abra este arquivo por https ou direto no navegador do celular/PC.');
+  const now=Date.now();tries=tries.filter(t=>now-t<300000);if(tries.length>=5)throw new Error('Muitas tentativas. Aguarde 5 minutos.');
+  const uu=$('u').value.trim().toLowerCase(),pp=$('p').value;
+  try{KEY=await openKey(uu,pp)}catch(e){tries.push(now);KEY=null;throw new Error('Acesso negado.')}
+  if($('rem').checked){
+    let ok=false;try{await idb.set({key:KEY,ver:BL.salt});ok=true;lsc.del()}catch(e){}
+    if(!ok)lsc.set(uu,pp);
+  }
+}
+function showPanel(){$('login').classList.add('hide');$('panel').classList.remove('hide');$('p').value='';histRender()}
+$('go').onclick=async()=>{
+  if(!$('u').value.trim()||!$('p').value){say('lm','Digite usuário e senha.','bad');return}
+  $('go').disabled=true;say('lm','Verificando…');
+  try{await login();showPanel()}
+  catch(e){say('lm',e.message,'bad')}
+  $('go').disabled=false;
+};
+$('p').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('out').onclick=async()=>{KEY=null;try{await idb.del()}catch(e){}lsc.del();$('panel').classList.add('hide');$('login').classList.remove('hide');$('p').value='';say('lm','')};
+(async()=>{ /* entra sozinho se o login estiver salvo */
+  try{const s=await idb.get();if(s&&s.key&&s.ver===BL.salt){KEY=s.key;showPanel();return}}catch(e){}
+  const c=lsc.get();if(c&&c.u&&c.p){say('lm','Entrando…');try{KEY=await openKey(c.u,c.p);showPanel();say('lm','')}catch(e){lsc.del();say('lm','')}}
+})();
+
+/* abas */
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('hide',x.dataset.p!==b.dataset.t));
+  if(b.dataset.t==='hist')histRender()};
+
+/* personagens */
+$('chars').innerHTML=NAMES.map((n,i)=>'<label class="ch"><input type="checkbox" data-i="'+i+'"><span></span></label>').join('');
+$('chars').querySelectorAll('span').forEach((s,i)=>s.textContent=NAMES[i]);
+$('all').onclick=()=>$('chars').querySelectorAll('input').forEach(i=>i.checked=true);
+$('none').onclick=()=>$('chars').querySelectorAll('input').forEach(i=>i.checked=false);
+$('cq').onclick=e=>{const c=e.target.closest('.chip');if(c)$('coins').value=c.dataset.v};
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>0?Math.min(v,1e12):0};
+
+/* validade */
+const UNIT={m:60000,h:3600000,d:86400000};
+const UNAME={m:'minuto(s)',h:'hora(s)',d:'dia(s)'};
+function syncDur(){$('durn').disabled=$('duru').value==='p'}
+$('duru').onchange=syncDur;syncDur();
+$('dq').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$('duru').value=c.dataset.u;if(c.dataset.u!=='p')$('durn').value=c.dataset.n;syncDur()};
+function fmtMs(ms){ms=Math.max(0,Math.floor(ms/1000));const d=Math.floor(ms/86400),h=Math.floor(ms%86400/3600),m=Math.floor(ms%3600/60),s=ms%60;return[d?d+'d':'',(d||h)?h+'h':'',(d||h||m)?m+'min':'',s+'s'].filter(Boolean).join(' ')}
+function durText(dur){if(!dur)return'Permanente';for(const u of['d','h','m']){if(dur%UNIT[u]===0)return dur/UNIT[u]+' '+UNAME[u]}return fmtMs(dur)}
+
+function copy(t,btn){
+  const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copiado ✓';setTimeout(()=>btn.textContent=o,1400)}};
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(done,()=>fb());
+  fb();function fb(){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
+}
+function itemEl(x,withTime){
+  const d=document.createElement('div');d.className='item';
+  const a=document.createElement('div');a.className='d';a.textContent=x.d;d.appendChild(a);
+  if(withTime){const t=document.createElement('div');t.className='t';t.textContent=new Date(x.t).toLocaleString('pt-BR');d.appendChild(t)}
+  const r=document.createElement('div');r.className='code';
+  const i=document.createElement('input');i.readOnly=true;i.value=x.c;i.onclick=()=>i.select();
+  const b=document.createElement('button');b.className='btn sm';b.textContent='Copiar';b.onclick=()=>copy(x.c,b);
+  r.append(i,b);d.appendChild(r);
+  const row=document.createElement('div');row.className='row2';
+  const ib=document.createElement('button');ib.className='btn sec sm';ib.textContent='🔍 Inspecionar';
+  const box=document.createElement('div');
+  ib.onclick=()=>{if(box.firstChild&&!box.dataset.busy){box.innerHTML='';return}inspectInto(box,x.c)};
+  row.appendChild(ib);d.appendChild(row);d.appendChild(box);return d;
+}
+
+/* ---- gerar ---- */
+$('gen').onclick=async()=>{
+  if(!KEY){say('gm','Entre primeiro.','bad');return}
+  let mask=0;const names=[];$('chars').querySelectorAll('input:checked').forEach(i=>{mask+=Math.pow(2,+i.dataset.i);names.push(NAMES[+i.dataset.i])});
+  const dia=Math.max(0,Math.min(1e5,Math.floor(num('dia')))),prime=$('prime').checked?1:0;
+  const coins=Math.floor(num('coins')),lv=Math.round(Math.min(num('lv'),1e6)*10)/10;
+  const un=$('duru').value,dn=Math.floor(num('durn')),dur=un==='p'?0:Math.min(dn*UNIT[un],3.15e11);
+  const one=$('one').value==='1'?1:0;
+  const qty=Math.max(1,Math.min(50,Math.floor(num('qty'))||1));
+  if(!mask&&!coins&&!lv&&!dia&&!prime){say('gm','Escolha personagens, dinheiro, nível, diamantes ou Prime.','bad');return}
+  if(un!=='p'&&!dn){say('gm','Digite a quantidade de tempo da validade.','bad');return}
+  $('gen').disabled=true;$('gout').innerHTML='';const made=[];
+  try{
+    for(let n=0;n<qty;n++){
+      const id=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3)+n;
+      const pay=new TextEncoder().encode(JSON.stringify(dia||prime?[id,mask,coins,lv,0,dur,one,dia,prime]:[id,mask,coins,lv,0,dur,one]));
+      const sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},KEY,pay));
+      const code='VX-'+b64u(pay)+'.'+b64u(sig);
+      const d=[names.length?'Personagens: '+names.join(', '):'',coins?'Dinheiro: '+coins.toLocaleString('pt-BR'):'',lv?'Nível: +'+lv:'',dia?'Diamantes: +'+dia:'',prime?'Passe Prime':'',dur?('Validade: '+durText(dur)+' após ativar'):'Validade: permanente',one?'1 dispositivo por vez':''].filter(Boolean).join(' · ');
+      made.push({c:code,d,t:Date.now()});
+    }
+    const h=store.get().concat(made);store.set(h.slice(-200));
+    const box=document.createElement('div');box.className='out';
+    made.forEach(x=>box.appendChild(itemEl(x,false)));
+    if(made.length>1){const all=document.createElement('button');all.className='btn sec sm';all.style.marginTop='10px';all.textContent='Copiar todos';all.onclick=()=>copy(made.map(x=>x.c).join('\n'),all);box.appendChild(all)}
+    $('gout').appendChild(box);say('gm',made.length>1?made.length+' códigos gerados ✓':'Código gerado ✓','ok');
+    if(made.length===1)copy(made[0].c);
+  }catch(e){say('gm','Erro: '+e.message,'bad')}
+  $('gen').disabled=false;
+};
+
+function histRender(){
+  const l=store.get().slice().reverse(),box=$('hl');box.innerHTML='';
+  if(!l.length){box.innerHTML='<div class="sub">Nenhum código criado ainda.</div>';return}
+  l.forEach(x=>box.appendChild(itemEl(x,true)));
+}
+/* limpar lista: confirmação na própria tela (o confirm() do navegador é bloqueado em muitos celulares/apps) */
+let clrT=null;
+$('hclr').onclick=()=>{
+  const b=$('hclr');
+  if(clrT){clearTimeout(clrT);clrT=null;try{store.set([])}catch(e){}try{localStorage.removeItem('vxdono_hist')}catch(e){}window.__h=[];b.textContent='Limpar lista';histRender();return}
+  b.textContent='Toque de novo para APAGAR a lista';
+  clrT=setTimeout(()=>{clrT=null;b.textContent='Limpar lista'},4000);
+};
+
+/* ---- decodificar código / inspecionar no servidor ---- */
+function decode(code){
+  const m=/^VX-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code).replace(/\s+/g,''));if(!m)return null;
+  try{const pay=unb64u(m[1]);const a=JSON.parse(new TextDecoder().decode(pay));return{pay,sig:unb64u(m[2]),id:a[0],mask:a[1],coins:a[2],lv:a[3],exp:a[4],dur:a[5]||0,one:a[6]?1:0,dia:a[7]||0,prime:a[8]?1:0}}catch(e){return null}
+}
+function apiBase(){return $('api').value.trim().replace(/\/+$/,'')}
+async function adminCall(action,id,extra){
+  if(!KEY)throw new Error('Entre no painel primeiro.');
+  const ts=Date.now();
+  const sig=b64u(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},KEY,new TextEncoder().encode('vxadmin|'+action+'|'+id+'|'+ts))));
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+  try{
+    const r=await fetch(apiBase()+'/api/vx/admin/'+action,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id,ts,sig},extra||{})),signal:c.signal});
+    let d;try{d=await r.json()}catch(e){throw new Error(r.status===404?'O servidor ainda não tem o módulo vortex-keys.js.':'Resposta inesperada do servidor ('+r.status+').')}
+    if(!r.ok||!d.ok)throw new Error(d.error||'Falha ('+r.status+')');
+    return d;
+  }catch(e){if(e.name==='AbortError')throw new Error('O servidor demorou demais (o plano grátis leva ~30s para acordar). Tente de novo.');throw e}
+  finally{clearTimeout(t)}
+}
+const STAT={unused:'⏳ Nunca usada',active:'🟢 Ativa',expired:'🔴 Expirada',revoked:'⛔ Desativada'};
+let tickT=null;
+function tick(){document.querySelectorAll('.live[data-exp]').forEach(e=>{const left=(+e.dataset.exp)-(Date.now()+(+e.dataset.off));e.textContent=left>0?fmtMs(left):'expirou'});if(!document.querySelector('.live[data-exp]')){clearInterval(tickT);tickT=null}}
+function kv(a,b,live){const r=document.createElement('div');r.className='kv';const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');if(live&&live.exp){y.className='live';y.dataset.exp=live.exp;y.dataset.off=live.off;y.textContent=''}else y.textContent=b;r.append(x,y);return r}
+function idShort(s){return s.slice(0,4)+'…'+s.slice(-4)}
+function renderInspect(box,id,d){
+  box.innerHTML='';const w=document.createElement('div');w.className='insp';box.appendChild(w);
+  if(!d.found){w.textContent='Ninguém ativou essa key ainda: nenhum aparelho, nenhum usuário.';return}
+  const off=d.serverNow-Date.now();
+  const bd=document.createElement('div');bd.innerHTML='<span class="badge '+d.state+'">'+STAT[d.state]+'</span>';w.appendChild(bd);
+  w.appendChild(kv('Validade',durText(d.dur)));
+  w.appendChild(kv('Dispositivos',d.one?'1 por vez':'vários'));
+  w.appendChild(kv('Ativada em',new Date(d.activatedAt).toLocaleString('pt-BR')));
+  if(d.expiresAt){w.appendChild(kv('Expira em',new Date(d.expiresAt).toLocaleString('pt-BR')));if(d.state==='active')w.appendChild(kv('Tempo restante','',{exp:d.expiresAt,off:-off}))}
+  else w.appendChild(kv('Expira em','nunca'));
+  const h=document.createElement('div');h.style.cssText='margin-top:12px;font-weight:700;color:var(--gold)';h.textContent='Aparelhos que usaram ('+d.devices.length+')';w.appendChild(h);
+  if(!d.devices.length){const e=document.createElement('div');e.className='t';e.textContent='Nenhum.';w.appendChild(e)}
+  d.devices.forEach((v,n)=>{
+    const c=document.createElement('div');c.className='dev';
+    const hh=document.createElement('div');hh.className='h';const l=document.createElement('span');l.textContent='📱 Aparelho '+(n+1)+' · '+idShort(v.id);hh.appendChild(l);
+    if(v.inUse){const b=document.createElement('span');b.className='badge active';b.textContent='EM USO AGORA';hh.appendChild(b)}
+    c.appendChild(hh);
+    c.appendChild(kv('Primeiro uso',new Date(v.first).toLocaleString('pt-BR')));
+    c.appendChild(kv('Último sinal',new Date(v.last).toLocaleString('pt-BR')));
+    const us=document.createElement('div');us.className='u';
+    us.textContent=v.users.length?'👤 '+v.users.map(u=>(u.name||'sem nome')+(u.email?' ('+u.email+')':'')).join('  ·  '):'👤 usuário não informado (jogador sem nome/Gmail salvo)';
+    c.appendChild(us);w.appendChild(c);
+  });
+  const ac=document.createElement('div');ac.className='acts';
+  const mk=(t,fn,cls)=>{const b=document.createElement('button');b.className='btn sm '+(cls||'sec');b.textContent=t;b.onclick=async()=>{b.disabled=true;try{renderInspect(box,id,await fn())}catch(e){alert(e.message)}};ac.appendChild(b)};
+  mk('↻ Atualizar',()=>adminCall('inspect',id));
+  if(d.one)mk('Liberar aparelho',()=>adminCall('release',id));
+  mk(d.revoked?'Reativar key':'⛔ Desativar key',()=>adminCall('revoke',id,{on:!d.revoked}));
+  w.appendChild(ac);
+  if(!tickT)tickT=setInterval(tick,1000);tick();
+}
+async function inspectInto(box,code){
+  const p=decode(code);if(!p){box.innerHTML='<div class="insp">Código inválido.</div>';return}
+  box.innerHTML='<div class="insp">Consultando o servidor… (pode levar ~30s se ele estava dormindo)</div>';box.dataset.busy='1';
+  try{renderInspect(box,p.id,await adminCall('inspect',p.id))}
+  catch(e){box.innerHTML='';const w=document.createElement('div');w.className='insp';w.style.color='var(--bad)';w.textContent='Não deu para consultar: '+e.message;box.appendChild(w)}
+  delete box.dataset.busy;
+}
+
+/* conferir */
+$('ccb').onclick=async()=>{
+  const code=$('cc').value.replace(/\s+/g,''),m=/^VX-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(code);
+  $('cx').innerHTML='';
+  if(!m){say('cm','Formato inválido.','bad');return}
+  try{
+    const pay=unb64u(m[1]),sig=unb64u(m[2]);
+    let good=false;for(const pj of PUBS){const pk=await crypto.subtle.importKey('jwk',pj,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pk,sig,pay)){good=true;break}}
+    if(!good){say('cm','❌ Assinatura inválida: código falso ou adulterado.','bad');return}
+    const p=decode(code);
+    const ch=NAMES.filter((n,i)=>Math.floor(p.mask/Math.pow(2,i))%2===1);
+    say('cm','✅ Código verdadeiro\n'+[ch.length?'Personagens: '+ch.join(', '):'',p.coins?'Dinheiro: '+p.coins.toLocaleString('pt-BR'):'',p.lv?'Nível: +'+p.lv:'',p.dia?'Diamantes: +'+p.dia:'',p.prime?'Passe Prime':'','Validade: '+(p.dur?durText(p.dur)+' após ativar':'permanente'),p.one?'1 dispositivo por vez':'vários dispositivos'].filter(Boolean).join('\n'),'ok');
+    $('cm').style.whiteSpace='pre-wrap';
+    const box=document.createElement('div');$('cx').appendChild(box);inspectInto(box,code);
+  }catch(e){say('cm','Código inválido.','bad')}
+};
+
+/* publicar atualização */
+$('pubb').onclick=async()=>{
+  const api=$('api').value.trim().replace(/\/+$/,''),key=$('akey').value.trim(),version=$('ver').value.trim(),apkUrl=$('apk').value.trim(),changelog=$('notes').value.trim();
+  if(!api||!key||!version||!apkUrl){say('pm','Preencha servidor, chave, versão e link do APK.','bad');return}
+  if(!/^https:\/\//.test(apkUrl)){say('pm','O link do APK precisa começar com https://','bad');return}
+  $('pubb').disabled=true;say('pm','Publicando… (o servidor gratuito pode demorar uns 30s para acordar)');
+  try{const r=await fetch(api+'/api/admin/update/publish',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},body:JSON.stringify({version,apkUrl,changelog})});
+    const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Falha na publicação');
+    say('pm','✓ '+(d.message||'Publicado')+'\nVersão: '+((d.update&&d.update.version)||version),'ok')}
+  catch(e){say('pm','Não foi possível publicar: '+e.message,'bad')}
+  $('pubb').disabled=false;
+};
+
+/* fundo animado */
+(()=>{const c=$('fx'),g=c.getContext('2d');let W,H,S=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,v:Math.random()*.25+.05,a:Math.random()*6.28}))}
+  addEventListener('resize',rs);rs();
+  (function f(t){g.clearRect(0,0,W,H);for(const s of S){s.y-=s.v;s.a+=.02;if(s.y<-4){s.y=H+4;s.x=Math.random()*W}
+    g.globalAlpha=.35+.35*Math.sin(s.a);g.fillStyle=s.r>1.2?'#ffd166':'#b98cff';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill()}
+    requestAnimationFrame(f)})();
+})();
+</script>
+<div id="pubbar"><div class="in"><button class="btn" id="pubGo">💾 Publicar para todo mundo</button><button class="btn sec sm" id="pubReload">Descartar mudanças</button><div class="msg" id="pubMsg"></div></div></div>
+<script id="dono-ext-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CK=NAMES.map(n=>n.toLowerCase());
+const MAPN=['Campo Dourado','Floresta Sombria','Pântano','Montanha Rochosa','Vila Medieval'];
+const DEF={
+ price:{coins:[99,390,990,2990,7990],levels:[50,190,490,1290,2990],coinChest:[99,390,990,2990,7990],levelChest:[50,190,490,1290,2990],random:[99,290,690,1490,2990],diamonds:[190,690,1490,3290,7990],charsAll:3990,mapsAll:1290,maps:{1:190,2:290,3:490,4:690},chars:{get:99,maria:149,tk:199,mythic:249,carlos:299,luna:349,rex:399,iris:449,nox:499,kira:599,sol:699,vera:799,kai:899,aria:999,drake:1099,mara:1199,thorne:1299,vesper:1499}},
+ COINS:[5000,25000,80000,300000,1000000],DIAMONDS:[10,40,100,250,700],LEVELS:[10,50,150,500,1500]};
+const MT={kills:'Derrotar inimigos (total)',boss:'Derrotar chefes (total)',secs:'Jogar minutos (total)',runs:'Jogar partidas',survive:'Sobreviver minutos numa partida',level:'Chegar ao nível numa partida',runkills:'Derrotar inimigos numa partida',rcoins:'Juntar moedas numa partida'};
+const MCYCLE=['kills','survive','level','boss','runkills','runs','secs','rcoins'];
+const r50=v=>Math.max(50,Math.round(v/50)*50);
+function defM(i){const t=MCYCLE[(i-1)%8];const g={kills:r50(250+150*i),boss:1+Math.floor(i*.6),secs:6+3*i,runs:2+Math.floor(i*.7),survive:3+Math.floor(i*.5),level:8+i,runkills:r50(100+60*i),rcoins:r50(150+40*i)}[t];return{t,g}}
+const PREMCH={10:'maria',20:'mythic',30:'kira'};
+function defR(t,prem){
+ if(!prem){if(t%10===0)return{t:'diamond',n:2};if(t%5===0)return{t:'diamond',n:1};return{t:'coins',n:400*t}}
+ if(PREMCH[t])return{t:'char',k:PREMCH[t]};if(t===15)return{t:'map',i:1};if(t===25)return{t:'map',i:2};
+ if(t%5===0)return{t:'diamond',n:3};if(t%3===0)return{t:'level',n:5+t};return{t:'coins',n:1500+t*350}}
+const RT={coins:'🪙 Moedas',level:'⭐ Níveis',diamond:'💎 Diamantes',char:'🧙 Personagem',map:'🗺️ Mapa'};
+const rtxt=r=>r.t==='char'?'🧙 '+(NAMES[CK.indexOf(r.k)]||r.k):r.t==='map'?'🗺️ '+(MAPN[r.i]||r.i):(RT[r.t]||'').split(' ')[0]+' '+Number(r.n).toLocaleString('pt-BR');
+const mtxt=m=>MT[m.t]+': '+m.g;
+let CFG={},REV=0,loaded=false,dirty=false,PT=[];
+const brl=c=>(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parseBRL=v=>{v=String(v).trim().replace(/[^\d,.]/g,'').replace(/\./g,'').replace(',','.');if(!v)return null;const x=Math.round(parseFloat(v)*100);return isFinite(x)&&x>=1?x:null};
+function setDirty(d){dirty=d;updBar()}
+const CFGTABS=['pass','price','promo','evt'];
+function curTab(){const b=document.querySelector('#tabs button.on');return b?b.dataset.t:''}
+function updBar(){$('pubbar').classList.toggle('on',dirty&&CFGTABS.includes(curTab()))}
+function pmsg(t,c){const e=$('pubMsg');e.textContent=t;e.className='msg '+(c||'')}
+/* ---------- carregar ---------- */
+async function load(force){
+  if(loaded&&!force)return;
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+    const r=await fetch(apiBase()+'/api/vx/config',{cache:'no-store',signal:c.signal});clearTimeout(t);
+    const d=await r.json();if(!d.ok)throw 0;CFG=d.cfg||{};REV=d.rev||0;loaded=true;
+  }catch(e){CFG={};loaded=false;['pp','pr','po','ev'].forEach(i=>$(i).innerHTML='<div class="msg bad">Não consegui falar com o servidor ('+esc(apiBase())+'). Confira o endereço na aba 📦 Atualização e se o servidor tem o vortex-keys.js novo.</div><button class="btn sec sm" onclick="VXDONO.load(true)">Tentar de novo</button>');return}
+  PT=[];for(let i=1;i<=30;i++){const o=((CFG.pass||{}).tiers||[])[i-1]||{};PT.push({m:o.m&&MT[o.m.t]?{t:o.m.t,g:+o.m.g}:defM(i),f:o.f&&RT[o.f.t]?Object.assign({},o.f):defR(i,0),p:o.p&&RT[o.p.t]?Object.assign({},o.p):defR(i,1)})}
+  rPass();rPrice();rPromo();rEvt();setDirty(false);
+}
+/* ---------- PASSE ---------- */
+function opt(map,sel){return Object.keys(map).map(k=>'<option value="'+k+'"'+(k==sel?' selected':'')+'>'+esc(map[k])+'</option>').join('')}
+function rewEd(r,onch){
+  const w=document.createElement('div');w.className='in';
+  const draw=()=>{
+    w.innerHTML='<select>'+opt(RT,r.t)+'</select>'+(r.t==='char'?'<select>'+NAMES.map((n,i)=>'<option value="'+CK[i]+'"'+(CK[i]===r.k?' selected':'')+'>'+n+'</option>').join('')+'</select>':r.t==='map'?'<select>'+MAPN.map((n,i)=>'<option value="'+i+'"'+(i==r.i?' selected':'')+'>'+n+'</option>').join('')+'</select>':'<input type="number" min="1" value="'+(r.n||1)+'">');
+    const [a,b]=w.children;
+    a.onchange=()=>{const t=a.value;for(const k of Object.keys(r))delete r[k];r.t=t;if(t==='char')r.k='maria';else if(t==='map')r.i=1;else r.n=t==='coins'?1000:t==='level'?5:1;draw();onch()};
+    b.onchange=b.oninput=()=>{if(r.t==='char')r.k=b.value;else if(r.t==='map')r.i=+b.value;else r.n=Math.max(1,Math.floor(+b.value||1));onch()};
+  };draw();return w}
+function rPass(){
+  const p=CFG.pass||{};const root=$('pp');
+  root.innerHTML=`<div class="g3"><div><label class="f">Temporada nº</label><input id="p_season" type="number" min="1" value="${+p.season||1}"></div>
+  <div><label class="f">Grátis todo (💎)</label><input id="p_free" type="number" min="1" value="${+p.freeUnlockDia||50}"></div>
+  <div><label class="f">Prime (R$)</label><input id="p_prime" type="text" inputmode="decimal" value="${brl(+p.primeCents||1500)}"></div></div>
+  <div class="note"><b>Grátis todo:</b> quantos diamantes o jogador paga para liberar o passe grátis inteiro sem fazer missão. <b>Prime:</b> só abre pago (nunca com diamante).</div>
+  <div class="row" style="margin-top:12px"><button class="btn sec sm" id="p_new">🆕 Nova temporada (zera o passe de todos)</button><button class="btn sec sm" id="p_def">↩ Restaurar missões e prêmios padrão</button></div>
+  <div class="warn">Nova temporada zera missões, prêmios resgatados e o Prime de todo mundo (quem quiser tem que comprar de novo). Para só mudar missão, prêmio ou preço, <b>não</b> mude o número da temporada.</div>
+  <div class="sec"><h3>Níveis (toque para editar)</h3><div id="p_t"></div></div>`;
+  $('p_new').onclick=()=>{const e=$('p_season');if($('p_new').dataset.s){e.value=+e.value+1;$('p_new').dataset.s='';$('p_new').textContent='🆕 Nova temporada (zera o passe de todos)';setDirty(true);pmsg('Temporada '+e.value+' pronta. Toque em Publicar.','ok')}else{$('p_new').dataset.s=1;$('p_new').textContent='⚠️ Toque de novo para confirmar';setTimeout(()=>{$('p_new').dataset.s='';$('p_new').textContent='🆕 Nova temporada (zera o passe de todos)'},4000)}};
+  $('p_def').onclick=()=>{PT=PT.map((_,i)=>({m:defM(i+1),f:defR(i+1,0),p:defR(i+1,1)}));rPass();setDirty(true)};
+  const box=$('p_t');
+  PT.forEach((t,idx)=>{
+    const d=document.createElement('details');d.className='tier';
+    const sum=document.createElement('summary');const upd=()=>{sum.innerHTML='<b>Nível '+(idx+1)+'</b> · 🎯 '+esc(mtxt(t.m))+'<br><small>🎁 '+esc(rtxt(t.f))+' · 👑 '+esc(rtxt(t.p))+'</small>'};upd();
+    const body=document.createElement('div');body.className='tb';
+    const mr=document.createElement('div');mr.className='rw';mr.innerHTML='<span>Missão</span><div class="in"><select>'+opt(MT,t.m.t)+'</select><input type="number" min="1" value="'+t.m.g+'"></div>';
+    const [ms,mg]=mr.querySelector('.in').children;ms.onchange=()=>{t.m.t=ms.value;upd();setDirty(true)};mg.oninput=()=>{t.m.g=Math.max(1,Math.floor(+mg.value||1));upd();setDirty(true)};
+    const fr=document.createElement('div');fr.className='rw';fr.innerHTML='<span>🎁 Grátis</span>';fr.appendChild(rewEd(t.f,()=>{upd();setDirty(true)}));
+    const pr=document.createElement('div');pr.className='rw';pr.innerHTML='<span>👑 Prime</span>';pr.appendChild(rewEd(t.p,()=>{upd();setDirty(true)}));
+    body.append(mr,fr,pr);d.append(sum,body);box.appendChild(d)});
+  root.addEventListener('input',()=>setDirty(true));
+}
+/* ---------- PREÇOS ---------- */
+const PSEC=[['coins','🪙 Pacotes de moedas','COINS',n=>n.toLocaleString('pt-BR')+' moedas'],['levels','⭐ Pacotes de níveis','LEVELS',n=>'+'+n+' níveis'],['diamonds','💎 Pacotes de diamantes','DIAMONDS',n=>n+' diamantes']];
+function rPrice(){
+  const P=CFG.prices||{},Q=CFG.qty||{};let h='<div class="note">Deixe em branco para usar o padrão (aparece em cinza). Preço em reais.</div>';
+  for(const [k,title,qk,lab] of PSEC){h+='<div class="sec"><h3>'+title+'</h3>';
+    for(let i=0;i<5;i++){h+='<div class="pr"><span>Pacote '+(i+1)+'<small>padrão: '+lab(DEF[qk][i])+' · R$ '+brl(DEF.price[k][i])+'</small></span><input data-q="'+qk+'" data-i="'+i+'" type="number" min="1" placeholder="'+DEF[qk][i]+'" value="'+((Q[qk]||[])[i]||'')+'"><input data-pk="'+k+'" data-i="'+i+'" type="text" inputmode="decimal" placeholder="'+brl(DEF.price[k][i])+'" value="'+(((P[k]||[])[i])?brl(P[k][i]):'')+'"></div>'}h+='</div>'}
+  h+='<div class="sec"><h3>📦 Preço dos baús</h3>';
+  for(const [k,t] of [['coinChest','Baú de moedas'],['levelChest','Baú de nível'],['random','Baú aleatório']])for(let i=0;i<5;i++)h+='<div class="pr one"><span>'+t+' '+(i+1)+'<small>padrão R$ '+brl(DEF.price[k][i])+'</small></span><input data-pk="'+k+'" data-i="'+i+'" type="text" inputmode="decimal" placeholder="'+brl(DEF.price[k][i])+'" value="'+(((P[k]||[])[i])?brl(P[k][i]):'')+'"></div>';
+  h+='</div><div class="sec"><h3>🧙 Personagens</h3>';
+  h+='<div class="pr one"><span>Todos os personagens<small>padrão R$ '+brl(DEF.price.charsAll)+'</small></span><input data-s="charsAll" type="text" inputmode="decimal" placeholder="'+brl(DEF.price.charsAll)+'" value="'+(P.charsAll?brl(P.charsAll):'')+'"></div>';
+  for(const k of Object.keys(DEF.price.chars))h+='<div class="pr one"><span>'+NAMES[CK.indexOf(k)]+'<small>padrão R$ '+brl(DEF.price.chars[k])+'</small></span><input data-c="'+k+'" type="text" inputmode="decimal" placeholder="'+brl(DEF.price.chars[k])+'" value="'+((P.chars||{})[k]?brl(P.chars[k]):'')+'"></div>';
+  h+='</div><div class="sec"><h3>🗺️ Mapas</h3><div class="pr one"><span>Todos os mapas<small>padrão R$ '+brl(DEF.price.mapsAll)+'</small></span><input data-s="mapsAll" type="text" inputmode="decimal" placeholder="'+brl(DEF.price.mapsAll)+'" value="'+(P.mapsAll?brl(P.mapsAll):'')+'"></div>';
+  for(let i=1;i<5;i++)h+='<div class="pr one"><span>'+MAPN[i]+'<small>padrão R$ '+brl(DEF.price.maps[i])+'</small></span><input data-m="'+i+'" type="text" inputmode="decimal" placeholder="'+brl(DEF.price.maps[i])+'" value="'+((P.maps||{})[i]?brl(P.maps[i]):'')+'"></div>';
+  h+='</div><div class="sec"><h3>🏅 Placas do rank (top 1, 2 e 3)</h3><div class="pr one"><span>Rank que vale para o bônus<small>Top 1 = 2x moedas e 2x nível · Top 2 = 2x nível · Top 3 = 2x moedas</small></span><select id="x_rk"><option value="level"'+((CFG.rankCat||'level')==='level'?' selected':'')+'>Maior nível</option><option value="time"'+(CFG.rankCat==='time'?' selected':'')+'>Mais tempo jogado</option><option value="coins"'+(CFG.rankCat==='coins'?' selected':'')+'>Mais dinheiro</option></select></div></div><div class="sec"><h3>💎 Diamantes dos monstros</h3><div class="pr one"><span>Chance de cair diamante<small>1 = normal · 2 = dobro · 0 = nunca cai</small></span><input id="x_dd" type="number" step="0.1" min="0" max="20" placeholder="1" value="'+(CFG.diaDrop!=null?CFG.diaDrop:'')+'"></div></div>';
+  $('pr').innerHTML=h;$('pr').oninput=()=>setDirty(true);
+}
+function collectPrices(){
+  const prices={},qty={};
+  document.querySelectorAll('#pr [data-pk]').forEach(e=>{const k=e.dataset.pk,i=+e.dataset.i;prices[k]=prices[k]||[null,null,null,null,null];prices[k][i]=parseBRL(e.value)});
+  for(const k of Object.keys(prices))if(prices[k].every(v=>v==null))delete prices[k];
+  document.querySelectorAll('#pr [data-q]').forEach(e=>{const k=e.dataset.q,i=+e.dataset.i;qty[k]=qty[k]||[null,null,null,null,null];const v=Math.floor(+e.value);qty[k][i]=v>0?v:null});
+  for(const k of Object.keys(qty))if(qty[k].every(v=>v==null))delete qty[k];
+  document.querySelectorAll('#pr [data-s]').forEach(e=>{const v=parseBRL(e.value);if(v)prices[e.dataset.s]=v});
+  const ch={};document.querySelectorAll('#pr [data-c]').forEach(e=>{const v=parseBRL(e.value);if(v)ch[e.dataset.c]=v});if(Object.keys(ch).length)prices.chars=ch;
+  const mp={};document.querySelectorAll('#pr [data-m]').forEach(e=>{const v=parseBRL(e.value);if(v)mp[e.dataset.m]=v});if(Object.keys(mp).length)prices.maps=mp;
+  const dd=$('x_dd').value.trim();return{prices,qty,rankCat:$('x_rk').value,diaDrop:dd===''?undefined:Math.max(0,Math.min(20,+dd||0))}}
+/* ---------- PROMOÇÃO ---------- */
+const PSC=[['chars','🧙 Personagens'],['maps','🗺️ Mapas'],['levels','⭐ Níveis'],['coins','🪙 Moedas'],['dia','💎 Diamantes'],['lvChest','📦 Baú de nível'],['coChest','📦 Baú de moedas'],['random','🎲 Baú aleatório'],['prime','👑 Passe Prime']];
+const toLocal=ms=>{if(!ms)return'';const d=new Date(ms),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
+const fromLocal=v=>v?new Date(v).getTime():0;
+function rPromo(){
+  const p=CFG.promo||{};
+  $('po').innerHTML=`<label class="chkrow" style="margin-top:0"><input type="checkbox" id="pm_on" ${p.on?'checked':''}> <b>Promoção ligada</b></label>
+  <div class="g2"><div><label class="f">Nome (aparece na loja)</label><input id="pm_t" maxlength="40" value="${esc(p.title||'PROMOÇÃO')}"></div><div><label class="f">Desconto (%)</label><input id="pm_p" type="number" min="1" max="90" value="${+p.pct||20}"></div></div>
+  <div class="chips">${[10,20,30,50].map(n=>'<span class="chip" data-pc="'+n+'">'+n+'%</span>').join('')}</div>
+  <label class="f">Vale para (nenhum marcado = tudo, menos o Prime)</label><div class="chars">${PSC.map(([k,n])=>'<label class="ch"><input type="checkbox" data-sc="'+k+'" '+((p.scope||[]).includes(k)?'checked':'')+'><span>'+n+'</span></label>').join('')}</div>
+  <div class="g2"><div><label class="f">Começa (opcional)</label><input id="pm_s" type="datetime-local" value="${toLocal(p.start)}"></div><div><label class="f">Termina (opcional)</label><input id="pm_e" type="datetime-local" value="${toLocal(p.end)}"></div></div>
+  <div class="note">Fora do período a promoção desliga sozinha. O desconto aparece riscado na loja do jogador.</div>`;
+  $('po').onclick=e=>{const c=e.target.closest('[data-pc]');if(c){$('pm_p').value=c.dataset.pc;setDirty(true)}};
+  $('po').oninput=$('po').onchange=()=>setDirty(true);
+}
+function collectPromo(){
+  return{on:$('pm_on').checked,title:$('pm_t').value.trim().slice(0,40)||'PROMOÇÃO',pct:Math.max(1,Math.min(90,Math.floor(+$('pm_p').value)||20)),scope:[...document.querySelectorAll('#po [data-sc]:checked')].map(e=>e.dataset.sc),start:fromLocal($('pm_s').value),end:fromLocal($('pm_e').value)}}
+/* ---------- EVENTOS ---------- */
+let EV=[];
+function rEvt(){
+  EV=((CFG.events)||[]).map(e=>Object.assign({},e));
+  const root=$('ev');
+  const draw=()=>{
+    root.innerHTML='<button class="btn sm" id="ev_add">➕ Novo evento</button><div class="note">O evento aparece no jogo de todo mundo (botão 📣 no lobby) e abre sozinho na primeira vez que o jogador vê.</div><div id="ev_l"></div>';
+    $('ev_add').onclick=()=>{EV.unshift({id:Date.now().toString(36),icon:'🎉',title:'',text:'',start:0,end:Date.now()+7*86400000});draw();setDirty(true)};
+    const l=$('ev_l');
+    EV.forEach((e,i)=>{const d=document.createElement('div');d.className='ev';
+      const now=Date.now(),act=(!e.start||now>=e.start)&&(!e.end||now<e.end);
+      d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill ${act?'on':''}">${act?'no ar agora':'fora do ar'}</span><button class="btn sec sm" data-del>🗑️ Apagar</button></div>
+      <div class="g2"><div><label class="f">Ícone</label><input data-f="icon" maxlength="4" value="${esc(e.icon)}"></div><div><label class="f">Título</label><input data-f="title" maxlength="50" value="${esc(e.title)}"></div></div>
+      <label class="f">Texto</label><textarea data-f="text" maxlength="400">${esc(e.text)}</textarea>
+      <div class="g2"><div><label class="f">Começa (opcional)</label><input type="datetime-local" data-f="start" value="${toLocal(e.start)}"></div><div><label class="f">Termina</label><input type="datetime-local" data-f="end" value="${toLocal(e.end)}"></div></div>`;
+      d.querySelector('[data-del]').onclick=()=>{EV.splice(i,1);draw();setDirty(true)};
+      d.querySelectorAll('[data-f]').forEach(inp=>inp.oninput=()=>{const f=inp.dataset.f;e[f]=(f==='start'||f==='end')?fromLocal(inp.value):inp.value;setDirty(true)});
+      l.appendChild(d)});
+  };draw();
+}
+/* ---------- publicar ---------- */
+function collect(){
+  const pass={season:Math.max(1,Math.floor(+$('p_season').value)||1),freeUnlockDia:Math.max(1,Math.floor(+$('p_free').value)||50),primeCents:parseBRL($('p_prime').value)||1500,tiers:PT.map(t=>({m:{t:t.m.t,g:t.m.g},f:t.f,p:t.p}))};
+  const pr=collectPrices();const cfg={pass,prices:pr.prices,qty:pr.qty,promo:collectPromo(),events:EV.filter(e=>e.title&&String(e.title).trim()).map(e=>({id:e.id,icon:e.icon||'🎉',title:String(e.title).trim(),text:String(e.text||'').trim(),start:e.start||0,end:e.end||0}))};
+  cfg.rankCat=pr.rankCat;if(pr.diaDrop!==undefined)cfg.diaDrop=pr.diaDrop;return cfg}
+async function sha(str){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)));return[...h].map(b=>b.toString(16).padStart(2,'0')).join('')}
+$('pubGo').onclick=async()=>{
+  const b=$('pubGo');b.disabled=true;pmsg('Publicando…');
+  try{const cfg=collect(),str=JSON.stringify(cfg),d=await adminCall('config-set',await sha(str),{cfgStr:str});
+    CFG=cfg;REV=d.rev;setDirty(false);pmsg('✓ Publicado! O jogo de todo mundo atualiza ao abrir (ou em até 5 min).','ok');setTimeout(()=>pmsg(''),7000)}
+  catch(e){pmsg(e.message||'Falha ao publicar.','bad')}finally{b.disabled=false}};
+$('pubReload').onclick=()=>{load(true);pmsg('')};
+/* ---------- GUILDAS ---------- */
+const fmtN=n=>Number(n).toLocaleString('pt-BR');
+const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m+'min'};
+async function rGuilds(){
+  const root=$('gl');root.innerHTML='<div class="note">Carregando…</div>';
+  let d;try{d=await adminCall('overview','overview')}catch(e){root.innerHTML='<div class="msg bad">'+esc(e.message)+'</div><button class="btn sec sm" id="gl_r">Tentar de novo</button>';$('gl_r').onclick=rGuilds;return}
+  const t1=(k,lab,f)=>{const x=(d.top[k]||[])[0];return'<div><small>'+lab+'</small><b>'+(x?esc(x.name):'—')+'</b>'+(x?'<span>'+f(x.value)+'</span>':'')+'</div>'};
+  let h='<button class="btn sec sm" id="gl_r">🔄 Atualizar</button> <span class="pill">'+fmtN(d.players)+' jogadores no ranking</span> <span class="pill">'+fmtN(d.guildCount)+' guildas</span>';
+  h+='<div class="top1">'+t1('time','🏆 Top 1 · mais tempo',fmtT)+t1('coins','💰 Top 1 · mais rico',v=>fmtN(Math.floor(v))+' moedas')+t1('level','⭐ Top 1 · maior nível',v=>'nível '+v)+(d.guilds[0]?'<div><small>🛡️ Top 1 · guilda</small><b>'+esc(d.guilds[0].name)+'</b><span>'+fmtN(d.guilds[0].xp)+' XP</span></div>':'<div><small>🛡️ Top 1 · guilda</small><b>—</b></div>')+'</div>';
+  for(const [k,lab,f] of [['time','Top 10 · tempo jogado',fmtT],['coins','Top 10 · mais ricos',v=>fmtN(Math.floor(v))],['level','Top 10 · nível',v=>v]])
+    h+='<details class="tier"><summary><b>'+lab+'</b></summary><div class="tb">'+((d.top[k]||[]).map((x,i)=>'<div class="mem"><span>'+(i+1)+'. '+esc(x.name)+'</span><span>'+f(x.value)+'</span></div>').join('')||'<small>Ninguém ainda.</small>')+'</div></details>';
+  h+='<div class="sec"><h3>Guildas (por XP)</h3>';
+  h+=d.guilds.length?d.guilds.map((g,i)=>'<div class="gcard"><div class="gh"><div class="em" style="background:'+esc((g.logo||{}).col||'#444')+'33;border:1px solid '+esc((g.logo||{}).col||'#444')+'">'+esc((g.logo||{}).ic||'🛡️')+'</div><div style="flex:1"><b>#'+(i+1)+' '+esc(g.name)+'</b> '+(g.priv?'🔒':'')+'<br><small>nível '+g.level+' · '+fmtN(g.xp)+' XP · '+g.members.length+'/'+g.cap+' membros · '+g.active+' ativos · código '+esc(g.id)+'</small></div></div>'+(g.notice?'<div class="note">'+esc(g.notice)+'</div>':'')+'<details class="tier"><summary>Ver membros</summary><div class="tb">'+g.members.map(m=>'<div class="mem"><span>'+(m.role==='owner'?'👑 ':m.role==='sub'?'⭐ ':'')+esc(m.name)+'<br><small style="color:var(--mut)">'+esc(m.email)+'</small></span><span>'+fmtN(m.xp)+' XP<br>visto '+new Date(m.last).toLocaleDateString('pt-BR')+'</span></div>').join('')+'</div></details><button class="btn sec sm" data-gd="'+esc(g.id)+'" style="margin-top:8px">🗑️ Apagar guilda</button></div>').join(''):'<div class="note">Nenhuma guilda criada ainda.</div>';
+  h+='</div>';root.innerHTML=h;$('gl_r').onclick=rGuilds;
+  root.querySelectorAll('[data-gd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='⚠️ Toque de novo para apagar';setTimeout(()=>{b.dataset.s='';b.textContent='🗑️ Apagar guilda'},4000);return}
+    try{await adminCall('guild-del',b.dataset.gd);rGuilds()}catch(e){b.textContent=e.message}});
+}
+/* ---------- abas ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+  if(CFGTABS.includes(t))load();if(t==='gld')rGuilds();updBar()});
+window.VXDONO={load,collect};
+const _sp=window.showPanel;window.showPanel=function(){_sp();load()};
+/* ---------- códigos: diamantes + Prime ---------- */
+})();
+</script>
+</body></html>
