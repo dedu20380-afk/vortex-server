@@ -107,3 +107,12 @@ server.listen(PORT, '0.0.0.0', () => {
     + ' | mp=' + (process.env.MP_ACCESS_TOKEN ? 'sim' : 'não')
     + ' | url=' + (process.env.VXSHOP_PUBLIC_URL || 'local'));
 });
+
+/* keep-alive: um ping interno a cada 10 min evita o spin-down do Render free.
+   Se a instância dormir, o primeiro acesso externo acorda e isto mantém viva. */
+const SELF_URL = (process.env.VXSHOP_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+if (SELF_URL) {
+  setInterval(() => {
+    fetch(SELF_URL + '/api/vx/health', { cache: 'no-store' }).catch(() => {});
+  }, 10 * 60 * 1000).unref();
+}
