@@ -743,6 +743,7 @@ const GF={grain:true,shade:true,light:true,bmax:12,pcap:99999,txmax:24,flat:fals
 let vxPausedAcc=0,W,H,state='lobby',gamePaused=false,P=null,WS=[],E=[],G=[],C=[],BX=[],PR=[],SW=[],PT=[],TX=[],EX=[],BL=[],ABE=[],MAPD=null,LS=[],MN=[],ZN=[],TQ=[];
 let T=0,AT=0,spT=0,bxT=60,rbT=240,frT=20,FR=[],shk=0,barKey='',CX=0,CY=0,last=performance.now(),queue=0;
 let BHS=[],PERF=false,hudN=0;
+let vxSpeed=1; /* 1..4 — acelerador só no offline; online ignora */
 (function(){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(d&&d.set)Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this)},set(v){d.set.call(this,PERF?0:Math.min(v,GF.bmax))}})})();
 function resize(){W=innerWidth;H=innerHeight;const q=PERF?.6:Math.max(.5,(quality==='alta'?Math.min(devicePixelRatio||1,1.5):quality==='media'?1:.75)*QS);CQ=q;cv.width=Math.floor(W*q);cv.height=Math.floor(H*q);ctx.setTransform(q,0,0,q,0,0)}
 addEventListener('resize',resize);resize();
@@ -3982,7 +3983,12 @@ function frame(now){
   const raw=now-last,dt=Math.min(raw/1000,.05),w0=performance.now();
   last=now;AT+=dt;if(state==='run'&&AT-achT>1){achT=AT;try{achCheck()}catch(e){}}
   try{
-    if(state==='run'&&!gamePaused){update(dt);window.vxMobNet?.sendSnapshot?.()}
+    if(state==='run'&&!gamePaused){
+      /* velocidade offline: subpassos mantêm a física estável e não mudam o framerate */
+      const _sp=(!window.vxOnlineRun?.active&&vxSpeed>1)?Math.min(4,vxSpeed|0):1;
+      for(let _i=0;_i<_sp;_i++){update(dt);if(state!=='run'||gamePaused)break}
+      window.vxMobNet?.sendSnapshot?.();
+    }
     else if(window.vxOnlineRun?.active&&window.vxMobNet?.isAuthority?.()&&P&&(state==='pick'||(state==='over'&&window.vxOnlineRun.downed))){T+=dt;AT+=0;E=E.filter(e=>!e.dead);updateMobs(dt,true);window.vxMobNet.sendSnapshot()}
     else {const vxFrz=gamePaused||state==='pick';if(vxFrz&&state!=='lobby')vxPausedAcc+=dt;else T+=dt;}
     if(window.vxOnlineRun?.active&&window.vxMobNet?.isAuthority?.()&&P&&E.some(e=>e.__vxRemote)){const first=SV.dif===4?12:300,ev=bossEvery();for(const e of E){if(!e.__vxRemote)continue;delete e.__vxRemote;delete e.__vxHistory;if(Number.isFinite(e.tx)){e.x=e.tx;e.y=e.ty}e.sl=e.sl||3;e.at2=e.at2||3;if(e.final)P.final=1}const n=Math.max(0,Math.floor((T-first)/ev)+1);P.bossN=Math.max(P.bossN||0,n);P.nextBoss=Math.max(P.nextBoss||0,first+n*ev);if(T>=duudAt()-60)P.warn50=1}
@@ -7357,4 +7363,39 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)R.refresh(
   try{ document.addEventListener('visibilitychange',function(){ if(!document.hidden) kickRecover(1200); }); }catch(e){}
 })();
 
+</script>
+
+<style id="vxSpeedCss">
+#vxSpeed{position:fixed;right:10px;top:96px;z-index:1001;display:none;flex-direction:column;gap:5px;padding:6px;border-radius:12px;background:rgba(18,10,28,.74);border:1px solid rgba(255,205,110,.35);box-shadow:0 6px 18px #0007;font-family:system-ui,sans-serif;touch-action:manipulation;user-select:none}
+#vxSpeed b{font-size:8px;letter-spacing:.14em;text-align:center;color:#ffe3a0;opacity:.85;font-weight:800}
+#vxSpeed button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:5px 0;width:42px;border-radius:8px;background:rgba(255,255,255,.08);color:#f3e6c8;font:800 12px/1 system-ui,sans-serif;border:1px solid rgba(255,210,120,.16)}
+#vxSpeed button.on{background:linear-gradient(#ffd166,#c98e22);color:#241304;border-color:#ffe3a0;box-shadow:0 0 10px rgba(255,190,80,.4)}
+body:not(.vx-run) #vxSpeed{display:none!important}
+@media (max-width:900px) and (orientation:portrait){#vxSpeed{top:auto;bottom:190px;right:8px}}
+</style>
+<script id="vx-speed-ui">
+(function(){
+'use strict';
+if(window.__vxSpeedUI)return;window.__vxSpeedUI=true;
+try{const v=parseInt(localStorage.getItem('vortex_speed'),10);if(v>=1&&v<=4)vxSpeed=v}catch(e){}
+const el=document.createElement('div');
+el.id='vxSpeed';
+el.innerHTML='<b>VELOCIDADE</b>'+[1,2,3,4].map(function(n){return '<button type="button" data-sp="'+n+'">'+n+'x</button>'}).join('');
+document.body.appendChild(el);
+const bs=el.querySelectorAll('button');
+function paint(){for(let i=0;i<bs.length;i++)bs[i].classList.toggle('on',(+bs[i].getAttribute('data-sp'))===vxSpeed)}
+el.addEventListener('click',function(e){
+  const b=e.target.closest('button');if(!b)return;
+  const n=+b.getAttribute('data-sp');if(!(n>=1&&n<=4))return;
+  vxSpeed=n;try{localStorage.setItem('vortex_speed',String(n))}catch(err){}
+  paint();
+});
+paint();
+function tick(){
+  let show=false;
+  try{show=(state==='run')&&!gamePaused&&!(window.vxOnlineRun&&window.vxOnlineRun.active)}catch(e){}
+  if(el.__s!==show){el.__s=show;el.style.display=show?'flex':'none'}
+}
+setInterval(tick,250);tick();
+})();
 </script>
