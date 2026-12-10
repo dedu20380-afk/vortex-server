@@ -69,9 +69,47 @@ const DENY_BASE = new Set([
   '.env', 'vortex-keys.json', 'vortex-shop.json', 'server.log', 'tunnel.log'
 ]);
 
+/* jogo servido para o loader do APK: ETag + 304 para só baixar quando muda,
+    CORS liberado porque o app lê de file:// (Origin: null) */
+function serveGame(req, res, file) {
+  if (req.method === 'OPTIONS') {
+    res.statusCode = 204;
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+    return res.end();
+  }
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      return res.end('404');
+    }
+    const etag = 'W/"' + Math.floor(st.mtimeMs) + '-' + st.size + '"';
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Expose-Headers', 'ETag');
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('ETag', etag);
+    if (req.headers['if-none-match'] === etag) {
+      res.statusCode = 304;
+      return res.end();
+    }
+    res.statusCode = 200;
+    res.setHeader('Content-Type', MIME['.html']);
+    res.setHeader('Content-Length', st.size);
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
 function staticHandler(req, res) {
   let p;
   try { p = decodeURIComponent((req.url || '/').split('?')[0]) || '/'; } catch (e) { p = '/'; }
+  if (p === '/game.html' || p === '/game') return serveGame(req, res, path.join(ROOT, 'index.html'));
   if (p === '/' || p === '/index.html') return serveFile(req, res, path.join(ROOT, 'index.html'));
   if (p === '/dono' || p === '/dono.html' || p === '/painel') return serveFile(req, res, path.join(ROOT, 'dono.html'));
 
