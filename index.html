@@ -7377,6 +7377,8 @@ body:not(.vx-run) #vxSpeed{display:none!important}
 (function(){
 'use strict';
 if(window.__vxSpeedUI)return;window.__vxSpeedUI=true;
+/* reset único: velocidade começa em 1x nesta versão */
+try{if(!localStorage.getItem('vx_speed_reset_v14')){localStorage.removeItem('vortex_speed');localStorage.setItem('vx_speed_reset_v14','1')}}catch(e){}
 try{const v=parseInt(localStorage.getItem('vortex_speed'),10);if(v>=1&&v<=4)vxSpeed=v}catch(e){}
 const el=document.createElement('div');
 el.id='vxSpeed';
