@@ -6784,6 +6784,7 @@ function guildHTML(){
   return`<div class="hbHead gld" style="border-color:${esc(g.logo.col)};box-shadow:0 0 26px ${esc(g.logo.col)}66;background:linear-gradient(135deg,${esc(g.logo.col)}44,#150c22 65%)">${emb(g.logo,76)}<div><b style="font-size:21px">${esc(g.name)}</b></div><small>${roleTag(g.myRole)} · ${g.priv?'🔒 Privada':'🌐 Pública'} · ${g.members.length}/${g.cap} membros</small><div style="font:900 15px var(--serif,Georgia,serif);color:#ffd166;margin-top:6px">NÍVEL ${L.l}/${GMAX}</div><div class="hbBar"><i style="width:${L.l>=GMAX?100:L.cur/L.need*100}%"></i></div><small>${L.l>=GMAX?'Nível máximo!':N(L.cur)+' / '+N(L.need)+' XP'} · ${g.active||1} ativo(s) → XP x${guildMult().toFixed(2)}</small>
   ${g.notice?`<div class="hbNote" style="margin-top:8px">📢 ${esc(g.notice)}</div>`:''}
   ${can?'<button class="btn" id="hbGClaim" style="margin-top:8px;animation:hbPulse 1.3s infinite">🎁 Resgatar recompensas de nível</button>':''}</div>
+  ${gchatHTML()}
   <div class="hbHead" style="text-align:left"><b>Membros</b><div class="hbList" style="margin-top:6px">${mem}</div>
   <div class="hbSeg" style="margin-top:10px">${isStaff()?'<button class="btn sec" id="hbInv">🔗 Copiar link da guilda</button><button class="btn sec" id="hbNotice">📢 Aviso</button>':'<button class="btn sec" id="hbInv">🔗 Copiar link</button>'}</div>
   ${own?'<div class="hbSeg" style="margin-top:8px"><button class="btn sec" id="hbLogo">🎨 Logo</button><button class="btn sec" id="hbPriv">'+(g.priv?'🌐 Tornar pública':'🔒 Tornar privada')+'</button></div>':''}
@@ -6846,6 +6847,56 @@ async function syncGuild(){
     if(Number.isFinite(r.xp))g.xp=Math.max(g.xp,r.xp);if(r.active)g.active=r.active;if(r.notice!==undefined)g.notice=r.notice;if(r.priv!==undefined)g.priv=!!r.priv;if(r.logo)g.logo=r.logo;
     save();if($('vxHub').classList.contains('on')&&HUB.tab==='guild')paint()}}catch(e){}}
 
+/* ---------- CHAT DA GUILDA ---------- */
+const GCHAT={gid:'',msgs:[],seq:0,busy:false};
+function gchatReset(gid){if(GCHAT.gid!==gid){GCHAT.gid=gid;GCHAT.msgs=[];GCHAT.seq=0}}
+function gchatTime(t){const d=new Date(+t||Date.now());const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())}
+function gchatHTML(){
+  const g=SV.guild;if(!g||!(prov()&&prov().guildChatSend))return'';
+  return`<div class="hbChat"><div class="hbChatTop">💬 Bate-papo da guilda<small>ao vivo · só membros</small></div><div class="hbChatList" id="gchatList"></div><div class="hbChatBar"><input id="gchatTx" maxlength="180" placeholder="Escreva para a guilda…" autocomplete="off"><button class="btn" id="gchatGo">Enviar</button></div></div>`;
+}
+function gchatPaint(){
+  const box=$('gchatList');if(!box)return;
+  const g=SV.guild;if(!g)return;
+  gchatReset(g.id);
+  box.innerHTML=GCHAT.msgs.map(m=>{
+    const own=!!m.self,tag=m.role==='owner'?'👑':m.role==='sub'?'⭐':'';
+    return'<div class="gcMsg'+(own?' own':'')+'"><div class="gcTop"><b>'+tag+' '+esc(m.name||'Jogador')+'</b><span>'+gchatTime(m.t)+'</span></div><div class="gcTx">'+esc(m.text||'')+'</div></div>'
+  }).join('')||'<div class="gcEmpty">Ninguém falou nada ainda.<br>Manda a primeira mensagem! 💬</div>';
+  box.scrollTop=box.scrollHeight;
+}
+async function gchatSend(){
+  const inp=$('gchatTx');if(!inp||GCHAT.busy)return;
+  const text=inp.value.trim().replace(/\s+/g,' ');if(!text)return;
+  if(!SV.guild||!(prov()&&prov().guildChatSend))return;
+  GCHAT.busy=true;
+  try{
+    const m=await prov().guildChatSend(SV.guild.id,text);
+    inp.value='';
+    if(m&&m.s&&!GCHAT.msgs.some(x=>x.s===m.s)){GCHAT.msgs.push(m);GCHAT.seq=Math.max(GCHAT.seq,m.s);gchatPaint()}
+  }catch(e){toast('Não deu pra enviar agora. Tente de novo.')}
+  finally{GCHAT.busy=false}
+}
+async function gchatPoll(){
+  if(GCHAT.busy||document.hidden)return;
+  if(!SV.guild||!(prov()&&prov().guildChatList))return;
+  const hub=$('vxHub');if(!hub||!hub.classList.contains('on')||HUB.tab!=='guild')return;
+  if(!$('gchatList'))return;
+  gchatReset(SV.guild.id);
+  GCHAT.busy=true;
+  try{
+    const r=await prov().guildChatList(SV.guild.id,GCHAT.seq);
+    let dirty=false;
+    if(r&&Array.isArray(r.chat))for(const m of r.chat){if(m&&Number.isFinite(+m.s)&&!GCHAT.msgs.some(x=>x.s===+m.s)){GCHAT.msgs.push(m);dirty=true}}
+    if(GCHAT.msgs.length>200){GCHAT.msgs=GCHAT.msgs.slice(-200);dirty=true}
+    GCHAT.msgs.sort((a,b)=>a.s-b.s);
+    if(r&&Number.isFinite(+r.seq))GCHAT.seq=Math.max(GCHAT.seq,+r.seq);
+    if(dirty)gchatPaint();
+  }catch(e){}
+  finally{GCHAT.busy=false}
+}
+setInterval(gchatPoll,3500);
+
 /* ---------- RANK (até 100) ---------- */
 const WT=[[5e8,'Trilionário'],[1e8,'Bilionário'],[1e7,'Multimilionário'],[1e6,'Milionário'],[1e5,'Rico'],[0,'Sobrevivente']];
 const wealthT=c=>(WT.find(x=>c>=x[0])||WT[5])[1];
@@ -6879,8 +6930,14 @@ function paint(keep){
   $('hbTitle').textContent=HT.find(x=>x[0]===HUB.tab).slice(1).join(' ').toUpperCase();
   $('hbTabs').innerHTML=HT.map(([id,ic,n])=>`<button class="stTab${id===HUB.tab?' on':''}" data-tab="${id}">${ic} ${n}</button>`).join('');
   const b=$('hbBody'),y=b.scrollTop;
+  const typed=(HUB.tab==='guild'&&$('gchatTx'))?$('gchatTx').value:'';
   b.innerHTML=HUB.tab==='pass'?passHTML():HUB.tab==='guild'?guildHTML():rankHTML();
   b.scrollTop=keep?y:0;
+  if(HUB.tab==='guild'){
+    gchatPaint();
+    const tx=$('gchatTx');if(tx){if(typed)tx.value=typed;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gchatSend()}}}
+    setTimeout(gchatPoll,60);
+  }
   if(HUB.tab==='rank')loadRank();
 }
 function open(tab){HUB.tab=tab||HUB.tab;paint();root.classList.add('on');
@@ -6894,6 +6951,7 @@ $('hbBody').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.rk){HUB.rk=t.dataset.rk;paint();return}
   if(t.id==='hbAcct'){needAcct();return}
+  if(t.id==='gchatGo'){gchatSend();return}
   if(t.dataset.claim){const r=claimPass(t.dataset.claim);if(r){save();burst(t);popup('🎁 Recompensa!',[r],icOf(passReward(+t.dataset.claim.slice(1),t.dataset.claim[0]==='p')))}paint(1);return}
   if(t.id==='hbAll'){const o=[];for(let i=1;i<=PTIERS;i++){['f','p'].forEach(k=>{const r=claimPass(k+i);if(r)o.push(r)})}save();burst(t);if(o.length)popup('🎁 '+o.length+' recompensas!',o,'🎉');paint(1);return}
   if(t.id==='hbFreeAll'){const c=FREE_DIA();if(SV.pass.freeAll)return;if(SV.diamonds<c){toast('Faltam '+N(c-SV.diamonds)+' 💎 — caem raramente dos monstros ou compre na loja');return}
@@ -7117,6 +7175,8 @@ if(window.VXNet&&typeof vxPost==='function'&&typeof vxDev==='function'){
     guildRole:(id,mid,role)=>call('guild/role',{gid:id,mid,role}),
     guildList:()=>call('guild/list',{}).then(r=>r.guilds||[]),
     guildAdd:(id,xp)=>call('guild/add',{gid:id,xp}),
+    guildChatSend:(gid,text)=>call('guild/chat/send',{gid,text}).then(r=>r.msg||r),
+    guildChatList:(gid,after)=>call('guild/chat/list',{gid,after:after||0}),
     submitStats:s=>call('rank/submit',s),
     leaderboard:cat=>call('rank/top',{cat}).then(r=>r.rows||[])
   };
@@ -7124,6 +7184,25 @@ if(window.VXNet&&typeof vxPost==='function'&&typeof vxDev==='function'){
 })();
 </script>
 
+<style id="vx-gchat-css">
+.hbChat{max-width:760px;margin:0 auto 12px;border-radius:16px;background:linear-gradient(#1d1430,#0f0a18);border:2px solid #6a4a1a;overflow:hidden;box-shadow:0 6px 20px #0006}
+.hbChatTop{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid #6a4a1a66;font:800 14px var(--serif,Georgia,serif);color:#ffe9b0}
+.hbChatTop small{margin-left:auto;font:400 11px system-ui;color:#b9a98a}
+.hbChatList{height:236px;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.gcMsg{max-width:86%;padding:6px 10px 7px;border-radius:12px;background:#0007;border:1px solid #6a4a1a55}
+.gcMsg.own{margin-left:auto;background:#3a1f0add;border-color:#b8862e}
+.gcTop{display:flex;gap:8px;align-items:baseline;font-size:10.5px;color:#b9a98a}
+.gcTop b{color:#ffd166;font-size:12px}
+.gcMsg.own .gcTop b{color:#ffb86b}
+.gcTop span{margin-left:auto}
+.gcTx{font:14px/1.32 system-ui;color:#fff;word-break:break-word;white-space:pre-wrap}
+.gcEmpty{margin:auto;text-align:center;color:#8f7fb8;font-size:12.5px;line-height:1.5}
+.hbChatBar{display:flex;gap:8px;padding:8px 10px;border-top:1px solid #6a4a1a66;background:#0004}
+.hbChatBar input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1.5px solid #6a4a1a;background:#140c06;color:#fff;font:15px system-ui;outline:none}
+.hbChatBar input:focus{border-color:#ffd166}
+.hbChatBar .btn{margin:0;padding:10px 16px}
+@media (max-height:560px){.hbChatList{height:150px}}
+</style>
 <style id="vx-rank-plates">
 #vxRankPlate{position:fixed;left:138px;top:max(10px,env(safe-area-inset-top));z-index:59;display:none;padding:6px 12px;border-radius:12px;font:700 12px/1.25 system-ui;color:#2a1607;background:linear-gradient(#ffe08a,#d9992a);border:2px solid #7a5314;box-shadow:0 3px 0 #05020a,0 0 14px #ffd16688;text-align:center;max-width:170px;pointer-events:none}
 #vxRankPlate.on{display:block}

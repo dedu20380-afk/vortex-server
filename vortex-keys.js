@@ -331,7 +331,11 @@ async function guildOp(op, b) {
       }
       out = { ok: true, guild: gView(g, email, now) };
     } else if (op === 'leave') {
-      if (g && mem) { if (mem.role === 'owner') delete all[g.id]; else delete g.members[me]; changed = true; }
+      if (g && mem) {
+        if (mem.role === 'owner') { const dead = g.id; delete all[g.id]; await purgueChat(dead); }
+        else delete g.members[me];
+        changed = true;
+      }
       out = { ok: true };
     } else if (op === 'sync') {
       if (!g || !mem) return { status: 404, error: 'Você não está nessa guilda.' };
@@ -367,6 +371,59 @@ async function guildOp(op, b) {
     if (changed) await store.set('guilds', all);
     return out;
   });
+}
+
+/* ---------- BATE-PAPO DA GUILDA ---------- */
+const GCHAT_MAX = 120;
+const GCHAT_TEXT = 180;
+function cleanChatText(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/g, '')
+    .replace(/[ \t]+/g, ' ')
+    .trim()
+    .slice(0, GCHAT_TEXT);
+}
+const chatView = (m, me) => ({ s: m.s, t: m.t, name: m.name, role: m.role, text: m.text, self: m.mid === me });
+async function purgueChat(gid) {
+  try {
+    const box = (await store.get('gchat')) || {};
+    if (box[gid]) { delete box[gid]; await store.set('gchat', box); }
+  } catch (e) { /* sem chat salvo */ }
+}
+async function guildChat(op, b) {
+  const email = normEmail(b.email);
+  if (!email) return { status: 400, error: 'Entre com a sua conta (Gmail) para usar o bate-papo.' };
+  const me = midOf(email);
+  const gid = String(b.gid || '').trim().toUpperCase();
+  const all = (await store.get('guilds')) || {};
+  const g = all[gid];
+  if (!g || !g.members[me]) return { status: 403, error: 'Você não está nessa guilda.' };
+  if (op === 'send') {
+    const text = cleanChatText(b.text);
+    if (!text) return { status: 400, error: 'Mensagem vazia.' };
+    return withLock('gchat', async () => {
+      const box = (await store.get('gchat')) || {};
+      const c = box[gid] && typeof box[gid] === 'object' ? box[gid] : { seq: 0, msgs: [] };
+      if (!Array.isArray(c.msgs)) c.msgs = [];
+      const mem = g.members[me];
+      const msg = { s: (c.seq || 0) + 1, t: Date.now(), mid: me, name: mem.name, role: mem.role, text };
+      c.seq = msg.s;
+      c.msgs.push(msg);
+      if (c.msgs.length > GCHAT_MAX) c.msgs = c.msgs.slice(-GCHAT_MAX);
+      box[gid] = c;
+      await store.set('gchat', box);
+      return { ok: true, seq: c.seq, msg: chatView(msg, me) };
+    });
+  }
+  if (op === 'list') {
+    const box = (await store.get('gchat')) || {};
+    const c = box[gid] || { seq: 0, msgs: [] };
+    const after = Math.max(0, Math.floor(num(b.after, 1e12)));
+    const msgs = Array.isArray(c.msgs) ? c.msgs : [];
+    const rows = after > 0 ? msgs.filter(m => m.s > after).slice(-60) : msgs.slice(-40);
+    return { ok: true, seq: c.seq || 0, chat: rows.map(m => chatView(m, me)) };
+  }
+  return { status: 404, error: 'Ação desconhecida.' };
 }
 async function rankTop(b) {
   const email = normEmail(b.email), cat = String(b.cat || 'time');
@@ -405,6 +462,7 @@ async function adminGuildDel(b) {
     const all = (await store.get('guilds')) || {};
     if (!all[gid]) return { ok: true, found: false };
     delete all[gid]; await store.set('guilds', all);
+    await purgueChat(gid);
     return { ok: true, found: true };
   });
 }
@@ -433,6 +491,7 @@ const ROUTES = {
   'config': () => getConfig(), 'admin/config-set': setConfig,
   'rank/submit': rankSubmit, 'rank/top': rankTop,
   'guild/create': b => guildOp('create', b),
+  'guild/chat/send': b => guildChat('send', b), 'guild/chat/list': b => guildChat('list', b),
   'guild/join': b => guildOp('join', b), 'guild/leave': b => guildOp('leave', b), 'guild/sync': b => guildOp('sync', b),
   'guild/update': b => guildOp('update', b), 'guild/kick': b => guildOp('kick', b), 'guild/role': b => guildOp('role', b),
   'guild/list': b => guildOp('list', b), 'guild/add': b => guildOp('add', b),
