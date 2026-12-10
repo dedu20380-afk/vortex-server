@@ -71,6 +71,13 @@ const DENY_BASE = new Set([
 
 /* jogo servido para o loader do APK: ETag + 304 para só baixar quando muda,
     CORS liberado porque o app lê de file:// (Origin: null) */
+/* sonda de boot remoto: prova que o loader baixou e executou o jogo do servidor */
+const VX_GAME_HITS = [];
+const VX_GAME_BOOTS = [];
+const VX_PUBLIC_BASE = (process.env.VXSHOP_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'https://vortex-server-nuo2.onrender.com').replace(/\/+$/, '');
+function vxPush(arr, o) { arr.push(o); if (arr.length > 80) arr.splice(0, arr.length - 80); }
+const VX_BOOT_TAG = '<img src="' + VX_PUBLIC_BASE + '/api/vx/gameboot?t=' + Date.now() + '" width="1" height="1" alt="" style="position:fixed;left:-20px;top:-20px;opacity:0;pointer-events:none">';
+
 function serveGame(req, res, file) {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
@@ -80,6 +87,8 @@ function serveGame(req, res, file) {
     res.setHeader('Access-Control-Max-Age', '86400');
     return res.end();
   }
+  const hit = { t: Date.now(), ua: String(req.headers['user-agent'] || '').slice(0, 160), inm: String(req.headers['if-none-match'] || ''), st: 0 };
+  vxPush(VX_GAME_HITS, hit);
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) {
       res.statusCode = 404;
@@ -95,14 +104,22 @@ function serveGame(req, res, file) {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('ETag', etag);
     if (req.headers['if-none-match'] === etag) {
+      hit.st = 304;
       res.statusCode = 304;
       return res.end();
     }
     res.statusCode = 200;
     res.setHeader('Content-Type', MIME['.html']);
-    res.setHeader('Content-Length', st.size);
-    if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(file).pipe(res);
+    if (req.method === 'HEAD') { hit.st = 200; return res.end(); }
+    fs.readFile(file, 'utf8', (e2, html) => {
+      if (e2) { hit.st = 500; res.statusCode = 500; return res.end('500'); }
+      let out = html;
+      const i = out.lastIndexOf('</body>');
+      out = i > 0 ? out.slice(0, i) + VX_BOOT_TAG + out.slice(i) : out + VX_BOOT_TAG;
+      hit.st = 200;
+      res.setHeader('Content-Length', Buffer.byteLength(out));
+      res.end(out);
+    });
   });
 }
 
@@ -133,6 +150,20 @@ function staticHandler(req, res) {
 
 const server = http.createServer((req, res) => {
   req.originalUrl = req.originalUrl || req.url;
+  const p0 = (req.url || '').split('?')[0];
+  if (p0 === '/api/vx/gamehits' || p0 === '/api/vx/gameboots' || p0 === '/api/vx/gameboot') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'no-store');
+    if (p0 === '/api/vx/gameboot') {
+      vxPush(VX_GAME_BOOTS, { t: Date.now(), ip: String(req.headers['x-forwarded-for'] || '').split(',')[0].trim(), ua: String(req.headers['user-agent'] || '').slice(0, 160), ref: String(req.headers['referer'] || '').slice(0, 80) });
+      res.statusCode = 204;
+      return res.end();
+    }
+    if ((req.url || '').includes('clear=1')) { VX_GAME_HITS.length = 0; VX_GAME_BOOTS.length = 0; }
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.end(JSON.stringify(p0 === '/api/vx/gameboots' ? { ok: true, boots: VX_GAME_BOOTS } : { ok: true, hits: VX_GAME_HITS }));
+  }
   shopMw(req, res, () => {
     keysMw(req, res, () => staticHandler(req, res));
   });
