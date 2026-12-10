@@ -7179,7 +7179,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)R.refresh(
    VORTEX PAY — provider de pagamento da loja (PIX / modo teste)
    ---------------------------------------------------------------------
    Cole este bloco dentro de um <script> no vortex_jogo.html, antes de
-   </body>. Ele define VXPay.provider, que a loja já chama em pay() e
+   <div id="vxUpdTest" style="position:fixed;left:10px;bottom:8px;z-index:99999;font:700 10px system-ui,sans-serif;color:#ffd166;opacity:.8;pointer-events:none;text-shadow:0 1px 3px #000">update ok 1</div>
+</body>. Ele define VXPay.provider, que a loja já chama em pay() e
    em VXSHOP.buyPrime(). O servidor (vortex-shop.js) cria o pedido,
    devolve o PIX e confirma sozinho quando o pagamento cai.
    ===================================================================== */
