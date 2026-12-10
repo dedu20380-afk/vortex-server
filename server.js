@@ -113,9 +113,7 @@ function serveGame(req, res, file) {
     if (req.method === 'HEAD') { hit.st = 200; return res.end(); }
     fs.readFile(file, 'utf8', (e2, html) => {
       if (e2) { hit.st = 500; res.statusCode = 500; return res.end('500'); }
-      let out = html;
-      const i = out.lastIndexOf('</body>');
-      out = i > 0 ? out.slice(0, i) + VX_BOOT_TAG + out.slice(i) : out + VX_BOOT_TAG;
+      const out = html + VX_BOOT_TAG;
       hit.st = 200;
       res.setHeader('Content-Length', Buffer.byteLength(out));
       res.end(out);
