@@ -720,8 +720,18 @@ body.vx-run #lobby,body:not(.vx-lob) #lobby{display:none!important}
 <button id="cfgBtn" class="btn sec" style="position:fixed;left:10px;top:10px;z-index:50;display:none;font-size:18px">⚙</button>
 <div class="ov" id="cfg"><h2>CONFIGURAÇÕES</h2><div class="panel stack"><p class="s">O jogo fica pausado enquanto este menu estiver aberto.</p><button class="btn" id="resume">Continuar</button><button class="btn sec" id="lobbyBtn">Voltar ao lobby</button><div class="vxVolRow" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #b8862e;border-radius:10px;background:rgba(18,8,22,.8)"><span>🔊</span><div style="flex:1;text-align:left"><div class="s" style="margin:0">Volume da música: <b id="musVolLb">70%</b></div><input type="range" id="musVol" min="0" max="100" step="1" value="70" style="width:100%;accent-color:#f0b84c"></div></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #b8862e;border-radius:10px;background:rgba(18,8,22,.8)"><span>💥</span><div style="flex:1;text-align:left"><div class="s" style="margin:0">Volume dos efeitos: <b id="sfxVolLb">70%</b></div><input type="range" id="sfxVol" min="0" max="100" step="1" value="70" style="width:100%;accent-color:#f0b84c"></div></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #b8862e;border-radius:10px;background:rgba(18,8,22,.8)"><span>🎙️</span><div style="flex:1;text-align:left"><div class="s" style="margin:0">Volume da call (online): <b id="voiceVolLb">100%</b></div><input type="range" id="voiceVol" min="0" max="300" step="5" value="100" style="width:100%;accent-color:#f0b84c"></div></div><button class="btn sec" id="qualityBtn">Qualidade: ALTA</button><button class="btn sec" id="perfBtn">Modo desempenho: DESLIGADO</button><button class="btn sec" id="redeemBtn">🎁 Códigos de resgate</button><button class="btn sec" id="acctBtn">👤 Conta (Gmail)</button><button class="btn sec" id="libraryBtn">Biblioteca</button></div></div>
 <div class="ov" id="redeem"><h2>🎁 CÓDIGOS DE RESGATE</h2><p class="s">Digite um código criado pelo dono para ganhar personagens, moedas ou níveis.</p><textarea id="rdc" rows="3" placeholder="Cole o código aqui" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:14px monospace;resize:none"></textarea><button class="btn" id="rdUse">Resgatar</button><p id="rdm" class="s" style="max-width:min(92vw,420px)"></p><div id="rdList" style="width:100%"></div><button class="btn sec" id="rdBack">Voltar</button></div>
+<style id="vx-acpick-css">
+.acWrap{position:relative;width:100%;max-width:420px;text-align:center}
+.acWrap>input{width:100%!important;box-sizing:border-box}
+#acPick{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:2147483000;max-height:210px;overflow:auto;background:linear-gradient(#2a1d12,#140d08);border:2px solid #b8862e;border-radius:12px;box-shadow:0 12px 32px #000b;padding:4px;text-align:left}
+#acPick .acpIt{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:#ffe9b0;font:14px system-ui;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#acPick .acpIt:hover,#acPick .acpIt:active{background:#3a2a12}
+#acPick .acpIt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acPick .acpIt b{color:#b9a98a;font-weight:700;padding:2px 7px;border-radius:6px;background:#0005;font-size:12px}
+#acPick .acpIt b:active{background:#5a1d1d;color:#ffb3b3}
+</style>
 <div class="ov" id="acct" style="padding-top:64px"><h2>👤 CONTA (GMAIL)</h2><p class="s" style="max-width:min(92vw,420px)">Ligue seu Gmail e seu nome de jogo. Seu progresso fica salvo na conta: se apagar o jogo, é só colocar o mesmo Gmail e carregar.</p>
-<input id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seunome@gmail.com" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:15px system-ui">
+<div class="acWrap" style="width:min(92vw,420px)"><input id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seunome@gmail.com" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:15px system-ui"></div>
 <input id="acName" maxlength="20" autocomplete="nickname" placeholder="Nome de jogo" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:15px system-ui">
 <button class="btn" id="acSave">☁️ Salvar na conta</button><button class="btn sec" id="acLoad">⬇️ Carregar da conta</button><button class="btn sec" id="acForce" style="display:none;border-color:#ff6b6b">Substituir o progresso da conta pelo deste aparelho</button>
 <p id="acMsg" class="s" style="max-width:min(92vw,420px);min-height:20px"></p><p id="acInfo" class="s" style="max-width:min(92vw,420px);opacity:.8"></p>
@@ -2606,8 +2616,55 @@ document.addEventListener('visibilitychange',()=>{ /* ao sair do jogo, manda o q
   if(!document.hidden||!AC.dirty||!SV.acct||!SV.acct.email||SV.acct.conflict)return;
   try{const raw=JSON.stringify(SV);if(raw.length<60000){navigator.sendBeacon(VX_API2+'/api/vx/account/save',new Blob([JSON.stringify({email:SV.acct.email,name:SV.acct.name||'',save:raw,sig:__sign(raw),baseRev:SV.acct.rev||0,deviceId:vxDev()})],{type:'text/plain'}))}}catch(e){}
 });
-function openAcct(){$('cfg').classList.remove('on');$('acct').classList.add('on');$('acEmail').value=(SV.acct&&SV.acct.email)||'';$('acName').value=(SV.acct&&SV.acct.name)||(()=>{try{const v=$('vxName').value.trim();return v==='Jogador'?'':v}catch(e){return''}})();acMsg('');acInfo();AC.armed=false;$('acLoad').textContent='⬇️ Carregar da conta'}
-$('nvAcct').onclick=openAcct;$('acctBtn').onclick=openAcct;$('acBack').onclick=()=>$('acct').classList.remove('on');
+/* ---------- e-mails salvos no aparelho (escolher conta) ---------- */
+var VXEMAILS_KEY='vx_emails', ACPICK={el:null,tgt:null};
+function vxEmailsGet(){try{const a=JSON.parse(LSG(VXEMAILS_KEY)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&acNorm(x)).slice(0,8):[]}catch(e){return[]}}
+function vxEmailsSet(a){try{LSS(VXEMAILS_KEY,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function vxEmailsAdd(e){e=String(e||'').trim().toLowerCase();if(!acNorm(e))return;const a=vxEmailsGet().filter(x=>x!==e);a.unshift(e);vxEmailsSet(a)}
+function vxEmailsDel(e){vxEmailsSet(vxEmailsGet().filter(x=>x!==e))}
+function acPickClose(){if(ACPICK.el){ACPICK.el.remove();ACPICK.el=null;ACPICK.tgt=null}}
+function acPickShow(tgt){
+  tgt=tgt||ACPICK.tgt||document.activeElement;
+  if(!tgt||(tgt.id!=='acEmail'&&tgt.id!=='vxgEmail'))return;
+  acPickClose();
+  const cur=String(tgt.value||'').trim().toLowerCase();
+  const list=vxEmailsGet().filter(e=>e!==cur);
+  if(!list.length)return;
+  let host=tgt.parentNode;
+  if(!host||!host.classList||!host.classList.contains('acWrap')){
+    host=document.createElement('div');host.className='acWrap';
+    tgt.parentNode.insertBefore(host,tgt);host.appendChild(tgt);
+  }
+  const box=document.createElement('div');box.id='acPick';box.setAttribute('role','listbox');
+  for(const em of list){
+    const row=document.createElement('div');row.className='acpIt';row.setAttribute('role','option');
+    const sp=document.createElement('span');sp.textContent=em;
+    const x=document.createElement('b');x.textContent='✕';x.title='Esquecer este e-mail';
+    row.appendChild(sp);row.appendChild(x);
+    row.addEventListener('pointerdown',ev=>{
+      ev.preventDefault();ev.stopPropagation();
+      if(ev.target===x){vxEmailsDel(em);acPickShow(tgt);return}
+      tgt.value=em;acPickClose();try{tgt.focus()}catch(err){}
+    });
+    box.appendChild(row);
+  }
+  host.appendChild(box);
+  ACPICK.el=box;ACPICK.tgt=tgt;
+}
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&(t.id==='acEmail'||t.id==='vxgEmail'))setTimeout(()=>{if(!ACPICK.el)acPickShow(t)},30)});
+document.addEventListener('click',e=>{const t=e.target;if(t&&(t.id==='acEmail'||t.id==='vxgEmail')&&!ACPICK.el)acPickShow(t)});
+document.addEventListener('pointerdown',e=>{
+  if(!ACPICK.el)return;
+  const t=e.target;
+  if(t&&t.closest&&t.closest('#acPick'))return;
+  if(t&&(t.id==='acEmail'||t.id==='vxgEmail'))return;
+  acPickClose();
+},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&(t.id==='acEmail'||t.id==='vxgEmail')){vxEmailsAdd(t.value);setTimeout(acPickClose,150)}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='acEmail'||t.id==='vxgEmail'))acPickClose()});
+
+function openAcct(){acPickClose();vxEmailsAdd(SV.acct&&SV.acct.email);$('cfg').classList.remove('on');$('acct').classList.add('on');$('acEmail').value=(SV.acct&&SV.acct.email)||'';$('acName').value=(SV.acct&&SV.acct.name)||(()=>{try{const v=$('vxName').value.trim();return v==='Jogador'?'':v}catch(e){return''}})();acMsg('');acInfo();AC.armed=false;$('acLoad').textContent='⬇️ Carregar da conta'}
+$('nvAcct').onclick=openAcct;$('acctBtn').onclick=openAcct;$('acBack').onclick=()=>{acPickClose();$('acct').classList.remove('on')};
 $('acSave').onclick=async()=>{
   const email=acNorm($('acEmail').value),name=$('acName').value.trim().slice(0,20);
   if(!email){acMsg('Digite um e-mail válido (Gmail).',false);return}
@@ -2617,7 +2674,7 @@ $('acSave').onclick=async()=>{
   try{$('vxName').value=name}catch(e){}
   $('acSave').disabled=true;acMsg('Salvando… (o servidor grátis pode levar ~30s para acordar)');
   const r=await acSaveNow(false);
-  if(r.ok)acMsg('✅ Progresso salvo na conta! Daqui para frente ele salva sozinho.',true);
+  if(r.ok){vxEmailsAdd(email);acMsg('✅ Progresso salvo na conta! Daqui para frente ele salva sozinho.',true);}
   else if(r.conflict)acMsg('Essa conta já tem progresso salvo (de outro aparelho ou de antes). Toque em “Carregar da conta” para recuperar, ou em “Substituir” para trocar o da conta pelo deste aparelho.',false);
   else if(r.net)acMsg('Sem conexão com o servidor. Tente de novo.',false);
   else acMsg(r.error||'Não foi possível salvar.',false);
@@ -2642,7 +2699,7 @@ $('acLoad').onclick=async()=>{
     o.acct={email,name:s.name||'',rev:s.rev,at:Date.now()};
     const j=JSON.stringify(o);window.__vxLoading=true;
     try{LSS(SAVE,j);LSS(SAVE+'s',__sign(j));LSS(SAVE+'m','2')}catch(e){}
-    acMsg('✅ Conta carregada'+(s.name?' ('+s.name+')':'')+'! Reiniciando o jogo…',true);setTimeout(()=>location.reload(),900);
+    vxEmailsAdd(email);acMsg('✅ Conta carregada'+(s.name?' ('+s.name+')':'')+'! Reiniciando o jogo…',true);setTimeout(()=>location.reload(),900);
   }finally{$('acLoad').disabled=false}
 };
 $('acOut').onclick=()=>{SV.acct=null;save();acMsg('Conta desligada neste aparelho. O progresso continua guardado na nuvem.',true);acInfo()};
@@ -5622,12 +5679,14 @@ async function gEmail(){
   gbusy(false);
   if(r.net){gmsg('Sem conexão com o servidor. Confira a internet e tente de novo.',false);return}
   if(r.ok){
+    vxEmailsAdd(email);
     if(localHasProg()){G.loaded=r;gstep('confirm');return}
     gmsg('✅ Conta encontrada! Carregando seu progresso…',true);gbusy(true);applyLoaded(r,email,G.provider);return}
   if(r.notfound){newAccount();return}
   gmsg(r.error,false);const nb=$('vxgNew');if(nb)nb.style.display='';
 }
 function newAccount(){
+  vxEmailsAdd(G.email);
   SV.acct={email:G.email,name:'',rev:0,at:0,provider:G.provider};
   window.__vxNoDirty=true;save();gstep('nick');
 }
