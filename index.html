@@ -5771,6 +5771,7 @@ async function checkNickCode(raw){
   try{const m=/^VX-([A-Za-z0-9_-]+)\./.exec(String(raw||'').replace(/\s+/g,''));if(m){const a=JSON.parse(new TextDecoder().decode(unb64u(m[1])));if(Array.isArray(a)&&a[7]==='nick')return'Esse é um código de troca de Nick. Use em 👤 Conta → Trocar Nick.'}}catch(e){}
   return _rc.apply(this,arguments)}}
 async function switchAccount(){
+  vxEmailsAdd(SV.acct&&SV.acct.email);
   if(!AS.armedSwitch){
     amsg('Vou salvar seu progresso na nuvem e depois sair desta conta. Toque de novo em “Trocar de conta” para confirmar.',false);
     AS.armedSwitch=true;$('vxaSwitch').textContent='Confirmar: trocar de conta';
@@ -5783,7 +5784,7 @@ async function switchAccount(){
     AS.armedSwitch=true;return}
   AS.forceOut=false;amsg('Saindo da conta…',true);wipeLocal();setTimeout(()=>location.reload(),500);
 }
-function openAcc(){if(!logged()){openGate();return}AS.armedSwitch=false;AS.forceOut=false;try{$('cfg').classList.remove('on')}catch(e){}accStep('main');acc.classList.add('on')}
+function openAcc(){vxEmailsAdd(SV.acct&&SV.acct.email);if(!logged()){openGate();return}AS.armedSwitch=false;AS.forceOut=false;try{$('cfg').classList.remove('on')}catch(e){}accStep('main');acc.classList.add('on')}
 acc.addEventListener('click',e=>{if(e.target===acc)acc.classList.remove('on')});
 for(const id of['nvAcct','acctBtn'])if($(id))$(id).onclick=openAcc;
 {const p=document.querySelector('#lobby .lbProfile');if(p)p.addEventListener('click',e=>{if(!e.target.closest('#coin'))openAcc()})}
