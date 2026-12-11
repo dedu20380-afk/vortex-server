@@ -721,9 +721,7 @@ body.vx-run #lobby,body:not(.vx-lob) #lobby{display:none!important}
 <div class="ov" id="cfg"><h2>CONFIGURAÇÕES</h2><div class="panel stack"><p class="s">O jogo fica pausado enquanto este menu estiver aberto.</p><button class="btn" id="resume">Continuar</button><button class="btn sec" id="lobbyBtn">Voltar ao lobby</button><div class="vxVolRow" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #b8862e;border-radius:10px;background:rgba(18,8,22,.8)"><span>🔊</span><div style="flex:1;text-align:left"><div class="s" style="margin:0">Volume da música: <b id="musVolLb">70%</b></div><input type="range" id="musVol" min="0" max="100" step="1" value="70" style="width:100%;accent-color:#f0b84c"></div></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #b8862e;border-radius:10px;background:rgba(18,8,22,.8)"><span>💥</span><div style="flex:1;text-align:left"><div class="s" style="margin:0">Volume dos efeitos: <b id="sfxVolLb">70%</b></div><input type="range" id="sfxVol" min="0" max="100" step="1" value="70" style="width:100%;accent-color:#f0b84c"></div></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid #b8862e;border-radius:10px;background:rgba(18,8,22,.8)"><span>🎙️</span><div style="flex:1;text-align:left"><div class="s" style="margin:0">Volume da call (online): <b id="voiceVolLb">100%</b></div><input type="range" id="voiceVol" min="0" max="300" step="5" value="100" style="width:100%;accent-color:#f0b84c"></div></div><button class="btn sec" id="qualityBtn">Qualidade: ALTA</button><button class="btn sec" id="perfBtn">Modo desempenho: DESLIGADO</button><button class="btn sec" id="redeemBtn">🎁 Códigos de resgate</button><button class="btn sec" id="acctBtn">👤 Conta (Gmail)</button><button class="btn sec" id="libraryBtn">Biblioteca</button></div></div>
 <div class="ov" id="redeem"><h2>🎁 CÓDIGOS DE RESGATE</h2><p class="s">Digite um código criado pelo dono para ganhar personagens, moedas ou níveis.</p><textarea id="rdc" rows="3" placeholder="Cole o código aqui" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:14px monospace;resize:none"></textarea><button class="btn" id="rdUse">Resgatar</button><p id="rdm" class="s" style="max-width:min(92vw,420px)"></p><div id="rdList" style="width:100%"></div><button class="btn sec" id="rdBack">Voltar</button></div>
 <style id="vx-acpick-css">
-.acWrap{position:relative;width:100%;max-width:420px;text-align:center}
-.acWrap>input{width:100%!important;box-sizing:border-box}
-#acPick{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:2147483000;max-height:210px;overflow:auto;background:linear-gradient(#2a1d12,#140d08);border:2px solid #b8862e;border-radius:12px;box-shadow:0 12px 32px #000b;padding:4px;text-align:left}
+#acPick{position:absolute;z-index:2147483000;max-height:210px;overflow:auto;background:linear-gradient(#2a1d12,#140d08);border:2px solid #b8862e;border-radius:12px;box-shadow:0 12px 32px #000b;padding:4px;text-align:left}
 #acPick .acpIt{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:#ffe9b0;font:14px system-ui;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #acPick .acpIt:hover,#acPick .acpIt:active{background:#3a2a12}
 #acPick .acpIt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -731,7 +729,7 @@ body.vx-run #lobby,body:not(.vx-lob) #lobby{display:none!important}
 #acPick .acpIt b:active{background:#5a1d1d;color:#ffb3b3}
 </style>
 <div class="ov" id="acct" style="padding-top:64px"><h2>👤 CONTA (GMAIL)</h2><p class="s" style="max-width:min(92vw,420px)">Ligue seu Gmail e seu nome de jogo. Seu progresso fica salvo na conta: se apagar o jogo, é só colocar o mesmo Gmail e carregar.</p>
-<div class="acWrap" style="width:min(92vw,420px)"><input id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seunome@gmail.com" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:15px system-ui"></div>
+<input id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seunome@gmail.com" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:15px system-ui">
 <input id="acName" maxlength="20" autocomplete="nickname" placeholder="Nome de jogo" style="width:min(92vw,420px);padding:12px;text-align:center;border-radius:10px;border:1.5px solid #b8862e;background:#140c06;color:#fff;font:15px system-ui">
 <button class="btn" id="acSave">☁️ Salvar na conta</button><button class="btn sec" id="acLoad">⬇️ Carregar da conta</button><button class="btn sec" id="acForce" style="display:none;border-color:#ff6b6b">Substituir o progresso da conta pelo deste aparelho</button>
 <p id="acMsg" class="s" style="max-width:min(92vw,420px);min-height:20px"></p><p id="acInfo" class="s" style="max-width:min(92vw,420px);opacity:.8"></p>
@@ -2630,11 +2628,7 @@ function acPickShow(tgt){
   const cur=String(tgt.value||'').trim().toLowerCase();
   const list=vxEmailsGet().filter(e=>e!==cur);
   if(!list.length)return;
-  let host=tgt.parentNode;
-  if(!host||!host.classList||!host.classList.contains('acWrap')){
-    host=document.createElement('div');host.className='acWrap';
-    tgt.parentNode.insertBefore(host,tgt);host.appendChild(tgt);
-  }
+  const host=tgt.offsetParent||tgt.parentNode;
   const box=document.createElement('div');box.id='acPick';box.setAttribute('role','listbox');
   for(const em of list){
     const row=document.createElement('div');row.className='acpIt';row.setAttribute('role','option');
@@ -2648,6 +2642,7 @@ function acPickShow(tgt){
     });
     box.appendChild(row);
   }
+  box.style.cssText='position:absolute;left:'+tgt.offsetLeft+'px;top:'+(tgt.offsetTop+tgt.offsetHeight+6)+'px;width:'+tgt.offsetWidth+'px;z-index:2147483000;max-height:210px;overflow:auto';
   host.appendChild(box);
   ACPICK.el=box;ACPICK.tgt=tgt;
 }
